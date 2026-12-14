@@ -650,6 +650,7 @@ body { background-color:#f4f1ea; background-image:radial-gradient(ellipse at 78%
 .brand-mark { color:#201e19; }.brand-mark span { border-color:rgba(189,78,54,.48); }
 .desktop-nav a,.nav-resume { color:#55534c; }.desktop-nav a:hover,.nav-resume:hover { color:#a83f2c; }
 .nav-resume { border-color:rgba(32,30,25,.25);color:#201e19; }
+.nav-menu-toggle { color:#201e19; }.nav-menu-toggle:hover { color:#a83f2c; }
 .mobile-nav { background:#f4f1ea;border-color:rgba(32,30,25,.15); }.mobile-nav>a { color:#201e19;border-color:rgba(32,30,25,.12); }.mobile-nav>a span,.mobile-nav>a svg { color:#a83f2c; }
 .hero-shell { background:#f4f1ea; }.hero-shell::before { border-color:rgba(189,78,54,.12);box-shadow:0 0 0 70px rgba(189,78,54,.018),0 0 0 150px rgba(189,78,54,.012); }
 .hero-kicker { color:#5b5a52; }.status-dot { background:#a83f2c;box-shadow:0 0 12px rgba(168,63,44,.25); }.hero-kicker-line { background:#c5beb0; }
