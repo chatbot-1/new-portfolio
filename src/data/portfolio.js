@@ -107,59 +107,69 @@ export const leadership = [
 
 export const projects = [
   {
-    name: "Governor",
+    name: "Varsaa",
     blurb:
-      "An open-source distributed rate limiter for Node.js with token bucket, sliding window log, and sliding window counter algorithms behind one interface, plus an atomic Redis-backed mode via Lua scripting. Proved and fixed a real race condition and benchmarked all three at ~2M ops/sec locally.",
-    tags: ["TypeScript", "Redis", "Node.js", "Lua"],
-    github: "https://github.com/chatbot-1/governor",
-    live: "https://www.npmjs.com/package/@chatbot-1/governor",
+      "A rainfall-index insurance simulator for sesame farmers in Jalaun, Uttar Pradesh. Using 44 seasons of CHIRPS satellite rainfall data, it fits payout models, back-tests triggers, prices policies with Monte Carlo simulation, and measures uncertainty and basis risk in an interactive dashboard.",
+    tags: ["Python", "Google Earth Engine", "Statistics", "Streamlit"],
+    impact: [
+      { value: "100k", label: "seasons in pricing simulation" },
+      { value: "3 / 6", label: "low-yield seasons missed" },
+    ],
   },
   {
     name: "Juror",
     blurb:
       "A zero-cost LLM evaluation toolkit that scores model outputs against a rubric using a local model as judge, running entirely on Ollama with no external API cost. Surfaced a self-eval bias across 84 real grades and ships a Streamlit dashboard reading live from SQLite, with 35 passing tests.",
     tags: ["Python", "Ollama", "Streamlit", "SQLite"],
+    impact: [
+      { value: "84", label: "real grades analyzed" },
+      { value: "5.00", label: "self-score bias surfaced" },
+    ],
     github: "https://github.com/chatbot-1/juror",
     live: "https://pypi.org/project/juror/",
+  },
+  {
+    name: "Governor",
+    blurb:
+      "An open-source distributed rate limiter for Node.js with token bucket, sliding window log, and sliding window counter algorithms behind one interface, plus an atomic Redis-backed mode via Lua scripting. Proved and fixed a real race condition and benchmarked all three at ~2M ops/sec locally.",
+    tags: ["TypeScript", "Redis", "Node.js", "Lua"],
+    impact: [
+      { value: "500 → 100", label: "requests held to the limit" },
+      { value: "~2M", label: "operations per second" },
+    ],
+    github: "https://github.com/chatbot-1/governor",
+    live: "https://www.npmjs.com/package/@chatbot-1/governor",
   },
 ];
 
 export const skillGroups = [
   {
+    title: "Data & Analysis",
+    items: ["Python", "pandas", "NumPy", "SciPy", "statsmodels", "Matplotlib", "Seaborn", "SQL", "Jupyter", "Streamlit", "Google Earth Engine", "CHIRPS", "PyMannKendall"],
+  },
+  {
+    title: "Statistics & Modelling",
+    items: ["Probability modelling", "Monte Carlo simulation", "Bootstrap resampling", "Linear regression", "Trend analysis", "Hypothesis testing", "Out-of-sample validation", "Risk modelling"],
+  },
+  {
+    title: "Insurance & Climate",
+    items: ["Parametric insurance", "Basis risk analysis", "Insurance pricing", "Climate and rainfall data"],
+  },
+  {
     title: "Languages",
-    items: ["JavaScript (ES6+)", "TypeScript", "Python", "Java", "SQL"],
+    items: ["Python", "SQL", "JavaScript (ES6+)", "TypeScript", "Java"],
   },
   {
-    title: "Frontend",
-    items: ["React.js", "Redux", "Context API", "Tailwind CSS", "Bootstrap", "HTML5 / CSS3"],
-  },
-  {
-    title: "Backend",
-    items: ["Node.js", "Express.js", "Django", "REST APIs", "JWT Auth"],
-  },
-  {
-    title: "AI / LLM Systems",
-    items: [
-      "Multi-agent architecture",
-      "LLM integration",
-      "Prompt engineering",
-      "AI grading & feedback",
-    ],
-  },
-  {
-    title: "Cloud & DevOps",
-    items: ["Microsoft Azure", "Azure SQL", "Static Web Apps", "Firebase", "CI/CD", "Git"],
-  },
-  {
-    title: "Databases & Tools",
-    items: ["MongoDB", "SQL", "Postman", "VS Code", "Agile / Scrum"],
+    title: "Tools & Cloud",
+    items: ["Git", "GitHub", "Pytest", "Requests", "lxml", "Microsoft Azure", "Azure SQL", "AWS", "React", "Node.js"],
   },
 ];
 
 export const navLinks = [
   { id: "about", label: "About" },
-  { id: "work", label: "Work" },
   { id: "projects", label: "Projects" },
+  { id: "work", label: "Work" },
   { id: "skills", label: "Skills" },
+  { id: "life", label: "Off the clock" },
   { id: "contact", label: "Contact" },
 ];

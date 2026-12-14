@@ -5,8 +5,8 @@ export default {
     extend: {
       colors: {
         paper: "#f4f1ea",
-        ink: { DEFAULT: "#16140f", soft: "#57534a", faint: "#928d80" },
-        accent: { DEFAULT: "#df3f17", soft: "#ef6a44" },
+        ink: { DEFAULT: "#201e19", soft: "#55534c", faint: "#77746b" },
+        accent: { DEFAULT: "#bd4e36", soft: "#d16b52" },
       },
       fontFamily: {
         serif: ["Fraunces", "Georgia", "serif"],
