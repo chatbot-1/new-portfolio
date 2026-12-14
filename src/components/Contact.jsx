@@ -1,69 +1,45 @@
-import { FiArrowUpRight } from "react-icons/fi";
+import { FiArrowDownRight, FiArrowUpRight } from "react-icons/fi";
 import { profile, socials } from "../data/portfolio";
 import Reveal from "./Reveal";
 
-const Contact = () => {
-  return (
-    <section id="contact" className="container-x py-20 sm:py-28">
-      <Reveal className="flex items-center gap-3 border-b border-ink/15 pb-4">
-        <span className="font-sans text-[12px] font-semibold tracking-[0.25em] text-accent">
-          05
-        </span>
-        <span className="font-sans text-[12px] font-medium uppercase tracking-[0.22em] text-ink-faint">
-          Contact
-        </span>
+const Contact = () => (
+  <section id="contact" className="contact-section contact-finale">
+    <div className="container-x contact-inner">
+      <Reveal className="contact-overline">
+        <span><i>06</i> / SAY HELLO</span>
+        <span className="contact-status"><i />{profile.availability}</span>
       </Reveal>
 
-      <Reveal
-        as="h2"
-        delay={80}
-        className="mt-8 max-w-3xl font-serif text-[2.5rem] font-medium leading-[1.02] tracking-tight sm:text-6xl"
-      >
-        Let's make something{" "}
-        <span className="italic text-accent">worth using</span>.
-      </Reveal>
+      <div className="contact-main">
+        <Reveal className="contact-copy" delay={60}>
+          <span className="contact-kicker">GOOD WORK STARTS WITH A CONVERSATION</span>
+          <h2>Have a good<br />one in <em>mind?</em></h2>
+          <p>Have a project, a tricky problem, or just want to compare notes? I’d be glad to hear from you.</p>
+        </Reveal>
 
-      <Reveal delay={140} className="mt-8">
-        <a
-          href={`mailto:${profile.email}`}
-          className="group inline-flex items-center gap-3 font-serif text-2xl text-ink transition-colors hover:text-accent sm:text-4xl"
-        >
-          {profile.email}
-          <FiArrowUpRight className="transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1" />
-        </a>
-      </Reveal>
+        <Reveal className="contact-card-wrap" delay={130}>
+          <a className="contact-mail-card" href={`mailto:${profile.email}`}>
+            <span className="contact-card-top"><span>EMAIL / DIRECT</span><FiArrowUpRight /></span>
+            <span className="contact-card-label">The best way to reach me</span>
+            <strong>{profile.email}</strong>
+            <span className="contact-card-action">Start a conversation <FiArrowDownRight /></span>
+          </a>
+        </Reveal>
+      </div>
 
-      <Reveal
-        delay={200}
-        className="mt-12 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-ink/15 pt-6"
-      >
-        <span className="font-sans text-[12px] uppercase tracking-[0.2em] text-ink-faint">
-          {profile.availability}
-        </span>
-        <div className="flex flex-wrap gap-x-6 gap-y-2">
-          {socials.map((s) => (
-            <a
-              key={s.name}
-              href={s.url}
-              target="_blank"
-              rel="noreferrer"
-              className="link-line font-sans text-sm text-ink-soft hover:text-ink"
-            >
-              {s.name}
+      <div className="contact-social-rail">
+        <span className="contact-social-label">OR FIND ME AROUND THE INTERNET</span>
+        <div className="contact-socials">
+          {socials.map((social, index) => (
+            <a key={social.name} href={social.url} target="_blank" rel="noreferrer">
+              <span>0{index + 1}</span>{social.name}<FiArrowUpRight />
             </a>
           ))}
-          <a
-            href={profile.resumeUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="link-line font-sans text-sm text-ink-soft hover:text-ink"
-          >
-            Résumé
-          </a>
+          <a href={profile.resumeUrl} target="_blank" rel="noreferrer"><span>↗</span>Résumé<FiArrowUpRight /></a>
         </div>
-      </Reveal>
-    </section>
-  );
-};
+      </div>
+    </div>
+  </section>
+);
 
 export default Contact;

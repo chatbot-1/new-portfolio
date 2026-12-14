@@ -1,5 +1,7 @@
 # React + Vite
 
+For changing the profile portrait and Off the Clock photos without editing code, see [CLOUDINARY_PHOTOS.md](./CLOUDINARY_PHOTOS.md).
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:

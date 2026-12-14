@@ -1,7 +1,7 @@
 import Reveal from "./Reveal";
 
 const SectionHeading = ({ index, eyebrow, title, kicker }) => (
-  <div className="mb-12">
+  <div className="section-heading mb-12">
     <Reveal className="flex items-center gap-3 border-b border-ink/15 pb-4">
       <span className="font-sans text-[12px] font-semibold tracking-[0.25em] text-accent">
         {index}
