@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { FiArrowDownRight } from "react-icons/fi";
 import { cloudinaryPhoto } from "../data/media";
 import Reveal from "./Reveal";
@@ -47,15 +47,55 @@ const pursuits = [
   },
 ];
 
+const syncLifeStageTransition = (stack, position, lastIndex) => {
+  if (!stack) return;
+  const segment = Math.min(lastIndex, Math.floor(position));
+  const progress = segment === lastIndex ? 0 : Math.min(1, Math.max(0, position - segment));
+  const incomingAmount = 1 - progress;
+  const glassAmount = Math.sin(Math.PI * progress);
+  stack.style.setProperty("--incoming-clip", `${incomingAmount * 100}%`);
+  stack.style.setProperty("--incoming-offset", `${18 * incomingAmount}px`);
+  stack.style.setProperty("--outgoing-offset", `${progress * -8}px`);
+  stack.style.setProperty("--outgoing-blur", `${glassAmount * 4}px`);
+  stack.style.setProperty("--glass-opacity", String(glassAmount * 0.62));
+};
+
+const ActivityCard = ({ pursuit, index, isNext, activeIndex }) => {
+  const inactiveNextCard = isNext && activeIndex !== index;
+
+  return (
+    <article
+      className={`life-stage ${isNext ? "life-stage-next" : "life-stage-current"}${isNext && activeIndex === index ? " is-announced" : ""}`}
+      aria-hidden={inactiveNextCard || undefined}
+      aria-labelledby={`life-title-${index}`}
+    >
+      <div className="life-stage-copy">
+        <div className="life-stage-kicker"><span>FIELD NOTE {pursuit.number}</span><i /> OFF THE CLOCK</div>
+        <h3 id={`life-title-${index}`}>{pursuit.title}<span>.</span></h3>
+        <p>{pursuit.note}</p>
+        <div className="life-stage-index"><span>{pursuit.mark}</span><span>PERSONAL ARCHIVE · 4 FRAMES</span></div>
+      </div>
+      <div className="life-stage-gallery">
+        <PursuitCarousel key={pursuit.title} pursuit={pursuit} interactive={!isNext} />
+      </div>
+    </article>
+  );
+};
+
 const OutsideWork = () => {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [displayIndex, setDisplayIndex] = useState(0);
-  const [isChanging, setIsChanging] = useState(false);
+  const [segmentIndex, setSegmentIndex] = useState(0);
   const [hasEntered, setHasEntered] = useState(false);
   const pinRef = useRef(null);
+  const stageStackRef = useRef(null);
   const stepRefs = useRef([]);
-  const displayIndexRef = useRef(0);
-  const transitionRef = useRef({ timeout: 0, firstFrame: 0, secondFrame: 0 });
+  const segmentIndexRef = useRef(0);
+  const activeIndexRef = useRef(0);
+  const visualPositionRef = useRef(0);
+
+  useLayoutEffect(() => {
+    syncLifeStageTransition(stageStackRef.current, visualPositionRef.current, pursuits.length - 1);
+  }, [segmentIndex]);
 
   useEffect(() => {
     const pin = pinRef.current;
@@ -72,45 +112,72 @@ const OutsideWork = () => {
   }, []);
 
   useEffect(() => {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) setActiveIndex(Number(entry.target.dataset.activityIndex));
+    let animationFrame = 0;
+
+    const updateActiveActivity = () => {
+      animationFrame = 0;
+      const readingLine = window.innerHeight * 0.92;
+      const lastIndex = pursuits.length - 1;
+      const markers = stepRefs.current.filter(Boolean);
+      const currentIndex = markers.findIndex((step) => {
+        if (!step) return false;
+        const bounds = step.getBoundingClientRect();
+        return bounds.top <= readingLine && bounds.bottom > readingLine;
       });
-    }, { rootMargin: "-43% 0px -48% 0px", threshold: 0 });
+      let targetPosition = 0;
 
-    stepRefs.current.filter(Boolean).forEach((stepRef) => observer.observe(stepRef));
-    return () => observer.disconnect();
-  }, []);
+      if (currentIndex >= 0) {
+        const bounds = markers[currentIndex].getBoundingClientRect();
+        const withinStep = Math.min(1, Math.max(0, (readingLine - bounds.top) / bounds.height));
+        targetPosition = currentIndex === lastIndex ? lastIndex : currentIndex + withinStep;
+      } else if (markers.length) {
+        const firstBounds = markers[0].getBoundingClientRect();
+        const lastBounds = markers[markers.length - 1].getBoundingClientRect();
+        targetPosition = readingLine < firstBounds.top ? 0 : lastIndex;
+        if (readingLine >= lastBounds.bottom) targetPosition = lastIndex;
+      }
 
-  useEffect(() => {
-    const transition = transitionRef.current;
-    window.clearTimeout(transition.timeout);
-    window.cancelAnimationFrame(transition.firstFrame);
-    window.cancelAnimationFrame(transition.secondFrame);
+      targetPosition = Math.min(lastIndex, Math.max(0, targetPosition));
+      const difference = targetPosition - visualPositionRef.current;
+      const position = Math.abs(difference) < 0.001
+        ? targetPosition
+        : visualPositionRef.current + Math.sign(difference) * Math.min(Math.abs(difference) * 0.3, 0.1);
+      visualPositionRef.current = position;
+      const nextSegment = Math.min(lastIndex, Math.floor(position));
+      const nextActive = Math.min(lastIndex, Math.round(position));
 
-    if (activeIndex === displayIndexRef.current) {
-      setIsChanging(false);
-      return undefined;
-    }
+      if (segmentIndexRef.current === nextSegment) {
+        syncLifeStageTransition(stageStackRef.current, position, lastIndex);
+      }
 
-    setIsChanging(true);
-    const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 220;
-    transition.timeout = window.setTimeout(() => {
-      displayIndexRef.current = activeIndex;
-      setDisplayIndex(activeIndex);
-      transition.firstFrame = window.requestAnimationFrame(() => {
-        transition.secondFrame = window.requestAnimationFrame(() => setIsChanging(false));
-      });
-    }, delay);
+      if (segmentIndexRef.current !== nextSegment) {
+        segmentIndexRef.current = nextSegment;
+        setSegmentIndex(nextSegment);
+      }
+      if (activeIndexRef.current !== nextActive) {
+        activeIndexRef.current = nextActive;
+        setActiveIndex(nextActive);
+      }
+
+      if (Math.abs(targetPosition - position) > 0.001) {
+        animationFrame = window.requestAnimationFrame(updateActiveActivity);
+      }
+    };
+
+    const scheduleUpdate = () => {
+      if (!animationFrame) animationFrame = window.requestAnimationFrame(updateActiveActivity);
+    };
+
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate);
+    scheduleUpdate();
 
     return () => {
-      window.clearTimeout(transition.timeout);
-      window.cancelAnimationFrame(transition.firstFrame);
-      window.cancelAnimationFrame(transition.secondFrame);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+      window.cancelAnimationFrame(animationFrame);
     };
-  }, [activeIndex]);
-
-  const pursuit = pursuits[displayIndex];
+  }, []);
 
   return (
     <section id="life" className="life-section">
@@ -139,17 +206,19 @@ const OutsideWork = () => {
           <span className="life-count" aria-live="polite">{pursuits[activeIndex].number} <i>/</i> 04</span>
         </div>
 
-        <article className={`life-stage ${isChanging ? "is-changing" : ""}`} aria-labelledby={`life-title-${displayIndex}`}>
-          <div className="life-stage-copy">
-            <div className="life-stage-kicker"><span>FIELD NOTE {pursuit.number}</span><i /> OFF THE CLOCK</div>
-            <h3 id={`life-title-${displayIndex}`}>{pursuit.title}<span>.</span></h3>
-            <p>{pursuit.note}</p>
-            <div className="life-stage-index"><span>{pursuit.mark}</span><span>PERSONAL ARCHIVE · 4 FRAMES</span></div>
-          </div>
-          <div className="life-stage-gallery">
-            <PursuitCarousel key={pursuit.title} pursuit={pursuit} />
-          </div>
-        </article>
+        <div ref={stageStackRef} className="life-stage-stack">
+          {[segmentIndex, segmentIndex + 1]
+            .filter((activityIndex) => activityIndex < pursuits.length)
+            .map((activityIndex) => (
+              <ActivityCard
+                key={activityIndex}
+                pursuit={pursuits[activityIndex]}
+                index={activityIndex}
+                isNext={activityIndex !== segmentIndex}
+                activeIndex={activeIndex}
+              />
+            ))}
+        </div>
 
         <div className="life-bottomline"><span>OUTSIDE THE BUILD · 2026</span><span>Scroll to move through the field notes ↓</span></div>
       </div>
