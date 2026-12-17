@@ -161,7 +161,7 @@ uniform vec3 uBlast;    // an explosion: how far out the dust is, the flash, sec
 uniform vec2 uWave;     // its shockwave: radius (units), strength
 uniform vec3 uLens;     // the cursor's lens: where it is (units from the centre), its ring's radius (units)
 uniform vec4 uKeep;     // the intro copy's box: left, top, right, bottom (CSS px)
-uniform vec2 uKeepSoft; // how far the dimming around it reaches, top of the name
+uniform vec3 uKeepSoft; // how far the dimming around it reaches, top of the name, bottom of the nav
 uniform float uDot;
 uniform float uMaxPoint;
 
@@ -308,6 +308,7 @@ void main() {
   vec2 outside = max(max(uKeep.xy - s, s - uKeep.zw), 0.0);
   float keep = mix(0.2, 1.0, smoothstep(0.0, uKeepSoft.x, length(outside)));
   keep *= 1.0 - 0.4 * smoothstep(uKeepSoft.y - 30.0, uKeepSoft.y + 50.0, s.y);
+  keep *= mix(0.45, 1.0, smoothstep(uKeepSoft.z * 0.5, uKeepSoft.z + 20.0, s.y));
 
   gl_PointSize = sprite > 0.0 ? min(sprite * uScale * uDpr, uMaxPoint) : uDot * size;
   vShape = shape;
@@ -522,7 +523,7 @@ export const createGalaxy = (canvas, { reduced = false } = {}) => {
     gl.uniform2f(u.uWave, ...boom.wave);
     gl.uniform3f(u.uLens, (state.lens[0] - cx) / R, (cy - state.lens[1]) / R, (LENS / R) * state.lensOn);
     gl.uniform4f(u.uKeep, ...layout.keep);
-    gl.uniform2f(u.uKeepSoft, 80, layout.nameTop);
+    gl.uniform3f(u.uKeepSoft, 80, layout.nameTop, layout.navH);
     gl.uniform1f(u.uDot, clamp(R * 0.017, 1, 1.5) * dpr);
     gl.uniform1f(u.uMaxPoint, maxPoint);
     gl.drawArrays(gl.POINTS, 0, state.total);

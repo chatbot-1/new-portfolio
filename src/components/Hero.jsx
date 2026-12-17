@@ -31,18 +31,24 @@ const layoutFor = (W, H, name, intro, copy) => {
       R: G / 5.5,
       keep,
       nameTop: name.top,
+      navH,
     };
   }
-  // Phones and tall screens: in the room above the name.
+  // Phones and tall screens: the sphere in the room above the name, and the
+  // disk as wide as the screen allows, its ends running off the edges and
+  // behind the nav and the name, as on wide screens.
   const room = name.top > 0 ? name.top : H * 0.55;
-  const G = clamp(Math.min(W * 0.5 / 0.85, (room - navH) / 2 / 0.63), 140, 420);
+  const G = clamp(Math.min(W * 0.68, (room - navH) * 2.2), 140, 420);
+  const R = G / 5.5;
   return {
     cx: W / 2,
-    cy: navH + (room - navH) / 2,
+    // A little below the middle of that room, toward the middle of the screen.
+    cy: navH + (room - navH) / 2 + R * 0.6,
     G,
-    R: G / 5.5,
+    R,
     keep,
     nameTop: name.top,
+    navH,
   };
 };
 

@@ -1955,15 +1955,26 @@ html.menu-open .nav {
     font-size: 16px;
   }
 
+  /* Over a third of the screen above the name, so the galaxy has room even
+     on short phones; the intro below is set a little tighter to make up. */
   .hero {
     grid-template-areas: "." "name" "intro";
-    grid-template-rows: 1fr auto auto;
+    grid-template-rows: minmax(36vh, 1fr) auto auto;
+    grid-template-rows: minmax(36svh, 1fr) auto auto;
   }
 
   .hero-intro {
     align-self: start;
     max-width: none;
-    padding: 20px var(--gutter) 40px;
+    padding: 10px var(--gutter) 40px;
+  }
+
+  .hero-intro .status {
+    margin-top: 16px;
+  }
+
+  .hero-actions {
+    margin-top: 18px;
   }
 
   .hero-name-line {
