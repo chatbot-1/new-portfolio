@@ -1,54 +1,48 @@
 import { useEffect, useRef, useState } from "react";
 import { FiArrowDown, FiArrowUpRight } from "react-icons/fi";
-import apparitionUrl from "../assets/apparition.bin?url";
 import { profile } from "../data/portfolio";
 import { clamp } from "../lib/canvas";
 import { prefersReducedMotion, useFitText } from "../lib/hooks";
-import { createApparition, drawApparitionStill, loadApparition } from "./hero/apparition";
+import { createGalaxy, drawGalaxyStill } from "./hero/galaxy";
 
 /**
- * Places the figure in a W×H hero. `name` and `intro` are the measured boxes of
- * the giant name and the intro block, `copy` the words inside it, all relative
- * to the hero.
+ * Places the galaxy in a W×H hero. `name` and `intro` are the measured
+ * boxes of the giant name and the intro block, relative to the hero, and
+ * `copy` is the box of the intro's text itself, which the dust dims around.
+ * `G` is the radius of the galaxy's disk and `R` its unit, the radius of the
+ * dark sphere at its heart; the old stars run across the whole page.
  */
-const layoutFor = (W, H, name, intro, copy, data) => {
+const layoutFor = (W, H, name, intro, copy) => {
+  const keep = [copy.left, copy.top, copy.right, copy.bottom];
   const navH = W <= 760 ? 60 : 72;
-  const sceneW = data.right - data.left;
-  const sceneH = data.top - data.bottom;
-  const dim = [copy.left, copy.top, copy.right, copy.bottom]; // the galaxy dims behind the words
   if (W / H > 1.05 && W > 760) {
-    // Right of the intro copy; the wheels sink a little way behind the name.
-    const keepX = intro.right + 8;
-    const top = navH + 28;
-    const floor = name.top + (name.bottom - name.top) * 0.3;
-    const scale = clamp(Math.min((floor - top) / sceneH, (W - keepX - 80) / (sceneW + 0.6)), 50, 220);
+    // Right of the intro copy, centred in the room above the name.
+    const left = intro.right + 24;
+    const right = W - Math.min(64, Math.max(20, W * 0.04));
+    const top = navH + 24;
+    const floor = name.top + (name.bottom - name.top) * 0.25;
+    // Tilted and turned on the diagonal, the disk spans about 0.85 of its
+    // radius either side across and 0.63 up and down.
+    const G = clamp(Math.min((right - left) / 2 / 0.85, (floor - top) / 2 / 0.63), 200, 700);
     return {
-      cx: Math.min(W - 40 - data.right * scale, Math.max(W * 0.64, keepX + 40 - data.left * scale)),
-      cy: top + data.top * scale,
-      scale,
-      keepX,
-      keepFade: 140,
-      maxY: H + 100,
+      cx: (left + right) / 2,
+      cy: top + (floor - top) / 2,
+      G,
+      R: G / 5.5,
+      keep,
       nameTop: name.top,
-      navH,
-      tall: false,
-      dim,
     };
   }
-  // Phones and tall screens: above the name, as wide as the screen allows.
+  // Phones and tall screens: in the room above the name.
   const room = name.top > 0 ? name.top : H * 0.55;
-  const scale = clamp(Math.min((W - 40) / sceneW, (room + 10 - navH - 20) / sceneH), 40, 200);
+  const G = clamp(Math.min(W * 0.5 / 0.85, (room - navH) / 2 / 0.63), 140, 420);
   return {
-    cx: W / 2 - ((data.left + data.right) / 2) * scale,
-    cy: navH + 20 + data.top * scale,
-    scale,
-    keepX: -1e4,
-    keepFade: 1,
-    maxY: name.bottom + 10,
+    cx: W / 2,
+    cy: navH + (room - navH) / 2,
+    G,
+    R: G / 5.5,
+    keep,
     nameTop: name.top,
-    navH,
-    tall: true,
-    dim,
   };
 };
 
@@ -65,15 +59,8 @@ const Hero = () => {
   useEffect(() => {
     const section = sectionRef.current;
     const canvas = canvasRef.current;
-    const reduced = prefersReducedMotion();
-    let disposed = false;
-    let engine = null;
-    let data = null;
+    const engine = createGalaxy(canvas, { reduced: prefersReducedMotion() });
     let visible = true;
-    const cleanups = [];
-
-    // Don't hold the name back for long if the dots are slow to arrive.
-    const readyTimer = setTimeout(() => setReady(true), 1400);
 
     const measure = () => {
       const box = section.getBoundingClientRect();
@@ -82,19 +69,22 @@ const Hero = () => {
         return { top: r.top - box.top, bottom: r.bottom - box.top, left: r.left - box.left, right: r.right - box.left };
       };
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const intro = introRef.current;
-      const first = rel(intro.firstElementChild);
-      const last = rel(intro.lastElementChild);
-      const copy = { left: first.left, top: first.top, right: Math.max(first.right, last.right), bottom: last.bottom };
-      const layout = layoutFor(box.width, box.height, rel(nameRef.current), rel(intro), copy, data);
+      // The intro's text, without the padding around it.
+      const parts = [...introRef.current.children].map(rel);
+      const copy = {
+        left: Math.min(...parts.map((r) => r.left)),
+        top: Math.min(...parts.map((r) => r.top)),
+        right: Math.max(...parts.map((r) => r.right)),
+        bottom: Math.max(...parts.map((r) => r.bottom)),
+      };
+      const layout = layoutFor(box.width, box.height, rel(nameRef.current), rel(introRef.current), copy);
       return { W: box.width, H: box.height, dpr, layout };
     };
 
     const resize = () => {
-      if (!data) return;
       const { W, H, dpr, layout } = measure();
       if (engine) engine.resize(W, H, dpr, layout);
-      else drawApparitionStill(canvas, data, W, H, dpr, layout);
+      else drawGalaxyStill(canvas, W, H, dpr, layout);
     };
 
     const local = (event) => {
@@ -108,42 +98,25 @@ const Hero = () => {
       else engine.stop();
     };
 
-    loadApparition(apparitionUrl)
-      .then((loaded) => {
-        if (disposed) return;
-        data = loaded;
-        engine = createApparition(canvas, data, { reduced });
-        resize();
-        sync();
-        setReady(true);
-        if (!engine) return;
+    const onMove = (event) => {
+      if (event.pointerType === "touch" || !engine) return;
+      const [x, y] = local(event);
+      engine.pointer(x, y);
+      canvas.style.cursor = engine.hits(x, y) ? "pointer" : "";
+    };
+    const onLeave = () => engine?.leave();
+    const onClick = () => {
+      if (!engine) return;
+      engine.explode();
+      setHinted(true);
+    };
 
-        const onMove = (event) => {
-          if (event.pointerType === "touch") return;
-          const [x, y] = local(event);
-          engine.pointer(x, y);
-          canvas.style.cursor = engine.hits(x, y) ? "pointer" : "";
-        };
-        const onLeave = () => engine.leave();
-        const onClick = (event) => {
-          const [x, y] = local(event);
-          if (!engine.hits(x, y)) return;
-          engine.scatter();
-          setHinted(true);
-        };
-        section.addEventListener("pointermove", onMove);
-        section.addEventListener("pointerleave", onLeave);
-        canvas.addEventListener("click", onClick);
-        cleanups.push(() => {
-          section.removeEventListener("pointermove", onMove);
-          section.removeEventListener("pointerleave", onLeave);
-          canvas.removeEventListener("click", onClick);
-        });
-      })
-      .catch((error) => {
-        console.error(error);
-        setReady(true);
-      });
+    resize();
+    sync();
+    setReady(true);
+    section.addEventListener("pointermove", onMove);
+    section.addEventListener("pointerleave", onLeave);
+    canvas.addEventListener("click", onClick);
 
     let resizeFrame = 0;
     const resizeObserver = new ResizeObserver(() => {
@@ -161,13 +134,13 @@ const Hero = () => {
     document.addEventListener("visibilitychange", sync);
 
     return () => {
-      disposed = true;
-      clearTimeout(readyTimer);
       cancelAnimationFrame(resizeFrame);
       resizeObserver.disconnect();
       visibilityObserver.disconnect();
       document.removeEventListener("visibilitychange", sync);
-      cleanups.forEach((fn) => fn());
+      section.removeEventListener("pointermove", onMove);
+      section.removeEventListener("pointerleave", onLeave);
+      canvas.removeEventListener("click", onClick);
       engine?.destroy();
     };
   }, []);
@@ -181,7 +154,7 @@ const Hero = () => {
         ref={canvasRef}
         className="hero-canvas"
         role="img"
-        aria-label={`A phantom of ${profile.name} with a motorcycle, made of drifting white dots, in front of a black hole at the heart of a spiral galaxy. The rider turns to watch the cursor.`}
+        aria-label="A dark sphere wrapped in a galaxy of orbiting light, drawn in white dust: hundreds of fine trails circling it on a tilted disk, a bright ring hugging it, and old stars scattered across the page."
       />
 
       <div ref={introRef} className="hero-intro">
@@ -196,7 +169,7 @@ const Hero = () => {
       </div>
 
       <p className={`hero-hint ${hinted ? "is-hidden" : ""}`} aria-hidden="true">
-        Hover to wake it. Click to scatter it.
+        Move over it to bend the light. Click to blow it apart.
       </p>
 
       <div className="hero-name-wrap">

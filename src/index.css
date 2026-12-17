@@ -6,8 +6,8 @@
    rules, and inactive states.
 
    Type: Funnel Display for headings, Funnel Sans for reading,
-   Doto (a dot-matrix face) for every measured number — the same
-   1-bit pixels the hero portrait is drawn with.
+   Doto (a dot-matrix face) for every measured number, made of
+   dots like the hero's galaxy.
    ──────────────────────────────────────────────────────────── */
 :root {
   --font-display: "Funnel Display", "Funnel Sans", system-ui, sans-serif;
@@ -30,7 +30,7 @@
   color-scheme: dark;
 }
 
-/* Daylight: from the sunrise until nightfall. */
+/* Daylight: from the sunrise until dusk. */
 .journey {
   --bg: #fff;
   --fg: #000;
@@ -461,6 +461,7 @@ html.menu-open .nav {
   display: grid;
   grid-template-areas: "intro" "name";
   grid-template-rows: 1fr auto;
+  grid-template-columns: minmax(0, 1fr); /* the fitted name must not widen its own column */
   min-height: 100vh;
   min-height: 100svh;
   overflow: hidden;
@@ -1657,68 +1658,32 @@ html.menu-open .nav {
 }
 
 /* ────────────────────────────────────────────────────────────
-   Contact — nightfall, then the night sky
+   Contact — dusk, then the night sky
    ──────────────────────────────────────────────────────────── */
-.nightfall {
+.dusk {
   position: relative;
-  height: 170vh;
+  height: 200vh;
   margin-top: -1px; /* no seam under the daylight */
   background: #fff;
 }
 
-.nightfall-stage {
+.dusk-stage {
   position: sticky;
   top: 0;
   height: 100vh;
   height: 100svh;
   overflow: hidden;
-  isolation: isolate;
   background: #fff;
 }
 
-.nightfall-hole {
+.dusk-sky {
   position: absolute;
   inset: 0;
-  background: #000;
-  clip-path: circle(0 at 50% 50%);
+  width: 100%;
+  height: 100%;
 }
 
-/* The hole's bright edge, and a faint pull on the daylight around it. */
-.nightfall-ring {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 0;
-  height: 0;
-  border-radius: 50%;
-  opacity: 0;
-  transform: translate(-50%, -50%);
-  box-shadow:
-    inset 0 0 0 2px #fff,
-    inset 0 0 6px 3px rgba(255, 255, 255, 0.85),
-    inset 0 0 48px 6px rgba(255, 255, 255, 0.35),
-    0 0 90px 30px rgba(0, 0, 0, 0.14);
-  pointer-events: none;
-}
-
-.nightfall-title {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  padding: var(--nav-h) var(--gutter) 0;
-  color: #fff;
-  font-family: var(--font-display);
-  font-size: clamp(3.5rem, 15vw, 15rem);
-  font-weight: 800;
-  line-height: 0.85;
-  letter-spacing: -0.05em;
-  text-align: center;
-  mix-blend-mode: difference;
-}
-
-.nightfall.is-static {
+.dusk.is-static {
   display: none;
 }
 
@@ -1745,7 +1710,28 @@ html.menu-open .nav {
 }
 
 .contact-email-wrap {
+  position: relative;
   margin-block: clamp(56px, 7vw, 112px) clamp(48px, 6vw, 88px);
+}
+
+/* The email redrawn in dust, with room above for it to lift off into. */
+.contact-email-dust {
+  position: absolute;
+  top: -360px;
+  right: -48px;
+  bottom: -48px;
+  left: -48px;
+  width: calc(100% + 96px);
+  height: calc(100% + 408px);
+  pointer-events: none;
+}
+
+.contact-email-wrap.is-dust .contact-email {
+  color: transparent;
+}
+
+.contact-email-wrap.is-dust .contact-email:hover {
+  text-decoration: none;
 }
 
 .contact-email {
@@ -1802,6 +1788,30 @@ html.menu-open .nav {
   line-height: 0.9;
 }
 
+.contact-clock-gap {
+  margin-top: -4px;
+}
+
+.contact-links-wrap {
+  position: relative;
+}
+
+/* The link signals: difference blending turns the dots black on a lit row. */
+.contact-signals {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mix-blend-mode: difference;
+}
+
+.contact-link-wave {
+  align-self: stretch;
+  min-height: 36px;
+}
+
 .contact-links {
   list-style: none;
   border-top: 1px solid var(--line-strong);
@@ -1813,7 +1823,7 @@ html.menu-open .nav {
 
 .contact-links a {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.2fr) minmax(0, 0.8fr) auto;
   align-items: center;
   gap: 4px 16px;
   padding: 20px 12px;
@@ -2021,6 +2031,11 @@ html.menu-open .nav {
     grid-template-columns: minmax(0, 1fr) auto;
   }
 
+  .contact-link-wave,
+  .contact-signals {
+    display: none;
+  }
+
   .contact-link-detail {
     grid-row: 2;
     font-size: 15px;
@@ -2080,8 +2095,9 @@ html.menu-open .nav {
     animation: none;
   }
 
-  .hero.is-ready .hero-hint {
-    opacity: 1;
+  /* The galaxy holds still, so there is nothing to hover or click. */
+  .hero-hint {
+    display: none;
   }
 
   .nav,

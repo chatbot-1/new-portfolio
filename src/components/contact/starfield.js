@@ -1,7 +1,7 @@
 /**
  * The night sky behind the contact details. A few hundred stars twinkle, the
- * cursor is a small black hole that bends their light (the same point-lens
- * equation as the hero's galaxy), a meteor crosses now and then, and
+ * cursor is a small black hole that bends their light (with the point-lens
+ * equation), a meteor crosses now and then, and
  * `pulse(x, y)` sends a ripple through the stars.
  */
 import { clamp } from "../../lib/canvas";

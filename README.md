@@ -40,16 +40,15 @@ A distributed rate limiter for Node.js with token bucket and sliding window algo
 
 - React and Vite
 - Plain CSS in `src/index.css` (Tailwind supplies only its base reset)
-- Raw WebGL for the hero: a rider and motorcycle drawn in ~42k points, in front
-  of a spiral galaxy whose black hole bends light with the point-lens equation
-- Canvas 2D for the project demos, the skill art and the photos that develop
-  out of halftone dots in Off the clock
+- Raw WebGL for the hero: a dark sphere wrapped in a galaxy of orbiting
+  trails, drawn in 40k to 170k points depending on the screen. The disk tilts
+  toward the cursor, the cursor bends the light round it like a lens, and a
+  click blows the galaxy apart
+- Canvas 2D for the project demos, the skill art, the photos that develop out
+  of halftone dots in Off the clock, the dusk constellation and the contact
+  starfield
 - Funnel Display and Funnel Sans for type, Doto for measured numbers
 - Cloudinary for activity photos, served in greyscale
-
-The hero's point cloud (`src/assets/apparition.bin`) is generated from a photo
-by `scripts/build-apparition.py`; the photo itself never ships with the site.
-The script's header explains how to run it.
 
 ## Run locally
 

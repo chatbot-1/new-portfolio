@@ -1,4 +1,4 @@
-/** WebGL helpers shared by the apparition and the galaxy behind it. */
+/** WebGL helpers for the hero's galaxy. */
 
 /** Every point is white; its shape and alpha carry the rest. */
 export const POINT_FRAG = `

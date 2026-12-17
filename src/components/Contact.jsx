@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { FiArrowUpRight } from "react-icons/fi";
 import { profile, socials } from "../data/portfolio";
-import { clamp, easeInOutCubic, smoothstep } from "../lib/canvas";
+import { clamp } from "../lib/canvas";
 import { prefersReducedMotion, useFitText } from "../lib/hooks";
+import { createDusk } from "./contact/dusk";
+import { createDustText } from "./contact/dustText";
+import { createSignals } from "./contact/signals";
 import { createStarfield } from "./contact/starfield";
 
 const timeFormat = new Intl.DateTimeFormat("en-GB", {
@@ -11,26 +14,59 @@ const timeFormat = new Intl.DateTimeFormat("en-GB", {
   timeZone: profile.timeZone,
 });
 
+/** A time zone's offset from UTC in minutes, or null if the browser can't say. */
+const offsetOf = (timeZone, date) => {
+  try {
+    const name = new Intl.DateTimeFormat("en-US", { timeZone, timeZoneName: "shortOffset" })
+      .formatToParts(date)
+      .find((part) => part.type === "timeZoneName")?.value;
+    if (name === "GMT") return 0;
+    const match = /GMT([+-])(\d{1,2})(?::(\d{2}))?/.exec(name || "");
+    if (!match) return null;
+    return (match[1] === "-" ? -1 : 1) * (Number(match[2]) * 60 + Number(match[3] || 0));
+  } catch {
+    return null;
+  }
+};
+
+/** "5 h 30 min ahead of you", from India's offset and the visitor's. */
+const gapFrom = (date) => {
+  const here = offsetOf(profile.timeZone, date);
+  const there = offsetOf(undefined, date);
+  if (here === null || there === null) return null;
+  const minutes = here - there;
+  if (minutes === 0) return "the same time as where you are";
+  const h = Math.floor(Math.abs(minutes) / 60);
+  const m = Math.abs(minutes) % 60;
+  const span = [h ? `${h} h` : "", m ? `${m} min` : ""].filter(Boolean).join(" ");
+  return `${span} ${minutes > 0 ? "ahead of" : "behind"} you`;
+};
+
 const LocalTime = () => {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 15000);
     return () => clearInterval(id);
   }, []);
-  return <time dateTime={now.toISOString()}>{timeFormat.format(now)}</time>;
+  const gap = gapFrom(now);
+  return (
+    <p className="contact-clock">
+      <time dateTime={now.toISOString()}>{timeFormat.format(now)}</time>
+      <span>in India right now</span>
+      {gap && <span className="contact-clock-gap">{gap}</span>}
+    </p>
+  );
 };
 
 /**
- * The end of the day. The sunrise in Off the clock turned the page white; here
- * the hero's black hole comes back, opens in the middle of the daylight with
- * its bright ring, and swallows the page into night as you scroll.
- * Decorative: the real heading lives in the section below.
+ * The end of the day. Off the clock opened with a sunrise; here the daylight
+ * dims to night as you scroll, the stars come out, and a constellation draws
+ * itself between them. Decorative: the real heading lives in the section below.
  */
-const Nightfall = () => {
+const Dusk = () => {
   const runwayRef = useRef(null);
   const stageRef = useRef(null);
-  const holeRef = useRef(null);
-  const ringRef = useRef(null);
+  const skyRef = useRef(null);
 
   useEffect(() => {
     const runway = runwayRef.current;
@@ -39,43 +75,50 @@ const Nightfall = () => {
       runway.classList.add("is-static");
       return undefined;
     }
+    const dusk = createDusk(skyRef.current);
+    if (!dusk) return undefined;
     let frame = 0;
+    let visible = false;
+    let progress = 0;
 
-    const update = () => {
-      frame = 0;
-      const W = stage.clientWidth;
-      const H = stage.clientHeight;
+    const measure = () => {
       const box = runway.getBoundingClientRect();
-      const p = clamp(-box.top / Math.max(1, box.height - H), 0, 1);
-      const cover = Math.hypot(W / 2, H / 2) + 8;
-      const grow = easeInOutCubic(smoothstep(0.04, 0.92, p));
-      const r = Math.max(0, grow * cover);
-      holeRef.current.style.clipPath = `circle(${r}px at 50% 50%)`;
-      const ring = ringRef.current.style;
-      ring.width = `${r * 2}px`;
-      ring.height = `${r * 2}px`;
-      ring.opacity = String(smoothstep(0, 0.03, grow) * (1 - smoothstep(0.8, 1, grow)));
+      progress = clamp(-box.top / Math.max(1, box.height - stage.clientHeight), 0, 1);
+      const v = dusk.sky(progress);
+      stage.style.backgroundColor = `rgb(${v}, ${v}, ${v})`;
+    };
+    const tick = (now) => {
+      measure();
+      dusk.draw(progress, now / 1000);
+      frame = visible ? requestAnimationFrame(tick) : 0;
+    };
+    const resize = () => {
+      dusk.resize(stage.clientWidth, stage.clientHeight);
+      measure();
+      dusk.draw(progress, performance.now() / 1000);
     };
 
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
+    resize();
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(stage);
+    // The stars twinkle only while the stage is on screen.
+    const visibility = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible && !frame) frame = requestAnimationFrame(tick);
+    });
+    visibility.observe(runway);
     return () => {
+      visible = false;
       cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      resizeObserver.disconnect();
+      visibility.disconnect();
     };
   }, []);
 
   return (
-    <div ref={runwayRef} className="nightfall" data-nav="blend" aria-hidden="true">
-      <div ref={stageRef} className="nightfall-stage">
-        <div ref={holeRef} className="nightfall-hole" />
-        <span ref={ringRef} className="nightfall-ring" />
-        <p className="nightfall-title">Say hello</p>
+    <div ref={runwayRef} className="dusk" data-nav="blend" aria-hidden="true">
+      <div ref={stageRef} className="dusk-stage">
+        <canvas ref={skyRef} className="dusk-sky" />
       </div>
     </div>
   );
@@ -83,9 +126,15 @@ const Nightfall = () => {
 
 const Contact = () => {
   const emailRef = useRef(null);
+  const emailWrapRef = useRef(null);
+  const dustCanvasRef = useRef(null);
+  const dustRef = useRef(null);
   const nightRef = useRef(null);
   const skyRef = useRef(null);
   const starsRef = useRef(null);
+  const linksRef = useRef(null);
+  const signalCanvasRef = useRef(null);
+  const signalsRef = useRef(null);
   const [copied, setCopied] = useState(false);
   const [user, domain] = profile.email.split("@");
 
@@ -97,15 +146,63 @@ const Contact = () => {
     return () => clearTimeout(id);
   }, [copied]);
 
-  // The night sky, running only while it's on screen.
+  // The email, redrawn in dust that parts around the cursor.
+  useEffect(() => {
+    if (prefersReducedMotion()) return undefined;
+    const wrap = emailWrapRef.current;
+    const dust = createDustText(dustCanvasRef.current, emailRef.current);
+    if (!dust) return undefined;
+    dustRef.current = dust;
+    let frame = 0;
+    const resize = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => dust.resize());
+    };
+    const onMove = (event) => {
+      if (event.pointerType === "touch") return;
+      const box = dustCanvasRef.current.getBoundingClientRect();
+      dust.pointer(event.clientX - box.left, event.clientY - box.top);
+    };
+    const onLeave = () => dust.leave();
+
+    wrap.classList.add("is-dust");
+    document.fonts.ready.then(resize);
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(emailRef.current);
+    wrap.addEventListener("pointermove", onMove);
+    wrap.addEventListener("pointerleave", onLeave);
+    return () => {
+      cancelAnimationFrame(frame);
+      resizeObserver.disconnect();
+      wrap.removeEventListener("pointermove", onMove);
+      wrap.removeEventListener("pointerleave", onLeave);
+      wrap.classList.remove("is-dust");
+      dust.destroy();
+      dustRef.current = null;
+    };
+  }, []);
+
+  // The night sky and the link signals, running only while they're on screen.
   useEffect(() => {
     const night = nightRef.current;
-    const stars = createStarfield(skyRef.current, { reduced: prefersReducedMotion() });
+    const reduced = prefersReducedMotion();
+    const stars = createStarfield(skyRef.current, { reduced });
+    const signals = reduced ? null : createSignals(signalCanvasRef.current, linksRef.current);
     if (!stars) return undefined;
     starsRef.current = stars;
+    signalsRef.current = signals;
     let visible = false;
-    const sync = () => (visible && !document.hidden ? stars.start() : stars.stop());
-    const resize = () => stars.resize(night.clientWidth, night.clientHeight);
+    const sync = () => {
+      const on = visible && !document.hidden;
+      if (on) stars.start();
+      else stars.stop();
+      if (on) signals?.start();
+      else signals?.stop();
+    };
+    const resize = () => {
+      stars.resize(night.clientWidth, night.clientHeight);
+      signals?.resize();
+    };
     const local = (event) => {
       const box = night.getBoundingClientRect();
       return [event.clientX - box.left, event.clientY - box.top];
@@ -133,7 +230,9 @@ const Contact = () => {
       night.removeEventListener("pointermove", onMove);
       night.removeEventListener("pointerleave", onLeave);
       stars.destroy();
+      signals?.stop();
       starsRef.current = null;
+      signalsRef.current = null;
     };
   }, []);
 
@@ -146,6 +245,8 @@ const Contact = () => {
       const box = button.getBoundingClientRect();
       const sky = nightRef.current.getBoundingClientRect();
       starsRef.current?.pulse(box.left + box.width / 2 - sky.left, box.top + box.height / 2 - sky.top);
+      // And the address itself lifts off into the sky and settles back.
+      dustRef.current?.transmit();
     } catch {
       window.location.href = `mailto:${profile.email}`;
     }
@@ -158,7 +259,7 @@ const Contact = () => {
 
   return (
     <>
-      <Nightfall />
+      <Dusk />
       <section ref={nightRef} id="contact" className="contact" aria-labelledby="contact-title" data-nav="dark">
         <canvas ref={skyRef} className="contact-sky" aria-hidden="true" />
         <div className="wrap contact-body">
@@ -169,7 +270,8 @@ const Contact = () => {
             </p>
           </div>
 
-          <div className="contact-email-wrap">
+          <div ref={emailWrapRef} className="contact-email-wrap">
+            <canvas ref={dustCanvasRef} className="contact-email-dust" aria-hidden="true" />
             <a ref={emailRef} className="contact-email" href={`mailto:${profile.email}`}>
               <span className="contact-email-line">{user}</span>
               <span className="contact-email-line">@{domain}</span>
@@ -185,24 +287,33 @@ const Contact = () => {
                 </button>
                 <span className="visually-hidden" aria-live="polite">{copied ? "Email address copied" : ""}</span>
               </div>
-              <p className="contact-clock">
-                <LocalTime />
-                <span>in India right now</span>
-              </p>
+              <LocalTime />
               <p className="status"><span className="status-mark" aria-hidden="true" />{profile.availability}</p>
             </div>
 
-            <ul className="layout-main contact-links">
-              {links.map((link) => (
-                <li key={link.name}>
-                  <a href={link.url} target="_blank" rel="noreferrer">
-                    <span className="contact-link-name">{link.name}</span>
-                    <span className="contact-link-detail">{link.detail}</span>
-                    <FiArrowUpRight aria-hidden="true" />
-                  </a>
-                </li>
-              ))}
-            </ul>
+            <div className="layout-main contact-links-wrap">
+              <ul ref={linksRef} className="contact-links">
+                {links.map((link, i) => (
+                  <li key={link.name}>
+                    <a
+                      href={link.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      onPointerEnter={() => signalsRef.current?.focus(i)}
+                      onPointerLeave={() => signalsRef.current?.focus(-1)}
+                      onFocus={() => signalsRef.current?.focus(i)}
+                      onBlur={() => signalsRef.current?.focus(-1)}
+                    >
+                      <span className="contact-link-name">{link.name}</span>
+                      <span className="contact-link-wave" aria-hidden="true" />
+                      <span className="contact-link-detail">{link.detail}</span>
+                      <FiArrowUpRight aria-hidden="true" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <canvas ref={signalCanvasRef} className="contact-signals" aria-hidden="true" />
+            </div>
           </div>
         </div>
       </section>
