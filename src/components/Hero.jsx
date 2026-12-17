@@ -108,7 +108,8 @@ const Hero = () => {
       if (event.pointerType === "touch" || !engine) return;
       const [x, y] = local(event);
       engine.pointer(x, y);
-      canvas.style.cursor = engine.hits(x, y) ? "pointer" : "";
+      // Over the galaxy the rogue star stands in for the cursor.
+      canvas.style.cursor = engine.hits(x, y) ? "none" : "";
     };
     const onLeave = () => engine?.leave();
     const onClick = () => {
@@ -175,7 +176,7 @@ const Hero = () => {
       </div>
 
       <p className={`hero-hint ${hinted ? "is-hidden" : ""}`} aria-hidden="true">
-        Move over it to bend the light. Click to blow it apart.
+        Hover to steal its light. Click to blow it apart.
       </p>
 
       <div className="hero-name-wrap">

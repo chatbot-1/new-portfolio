@@ -10,9 +10,11 @@
  * stars are scattered across the whole page.
  *
  * The page opens with the dust swirling in from everywhere. Move the cursor
- * and the disk tilts toward it, and the cursor carries a small unseen mass
- * that bends the light round it like a lens, pulling the trails and stars
- * into a ring and twisting them. Click and the galaxy blows apart: a flash,
+ * and the disk tilts toward it. Over the galaxy the cursor becomes a rogue
+ * star: it tears a stream of light off the disk, winds it in along spiral
+ * arms and spins it into a small galaxy of its own, which goes wherever it
+ * goes; take it away and the stolen light slings back into orbit. Click and
+ * the galaxy blows apart: a flash,
  * the dust flung across the page in spiral arms, a shockwave racing outward
  * and the stars rippling as it passes; then it all falls back into orbit.
  *
@@ -25,11 +27,10 @@ import { POINT_FRAG, program } from "./gl";
 
 const STRIDE = 8; // floats per vertex: aA (4) aB (value seed kind extra)
 const TAU = Math.PI * 2;
-const KIND = { star: 0, body: 1, trail: 2, sphere: 3, flare: 4 };
+const KIND = { star: 0, body: 1, trail: 2, sphere: 3, flare: 4, rogue: 5 };
 const GLOW = 1; // a body grain drawn as a broad, faint glow
 
 const VIEW = [0.36, 0.6]; // resting tilt (just above the disk) and roll (lower left to upper right)
-const LENS = 46; // CSS px: the radius of the ring the cursor's lens bends light into
 const SPACING = 1.3; // CSS px between grains along a trail
 
 /** A small seeded random generator, so the galaxy is the same on every visit. */
@@ -139,8 +140,9 @@ const buildGeometry = (R) => {
     push(x, y, z, 0, (0.4 + 0.6 * rand()) * (0.35 + 0.65 * mottle), KIND.sphere);
   }
 
-  // The flash at the heart of an explosion.
+  // The flash at the heart of an explosion, and the rogue star at the cursor.
   push(0, 0, 0, 0, 1, KIND.flare);
+  push(0, 0, 0, 0, 1, KIND.rogue);
 
   return { vertices: new Float32Array(out), total: out.length / STRIDE };
 };
@@ -159,7 +161,7 @@ uniform vec2 uView;     // tilt, roll
 uniform float uForm;    // the dust gathering, 0 → 1
 uniform vec3 uBlast;    // an explosion: how far out the dust is, the flash, seconds since
 uniform vec2 uWave;     // its shockwave: radius (units), strength
-uniform vec3 uLens;     // the cursor's lens: where it is (units from the centre), its ring's radius (units)
+uniform vec3 uRogue;    // the rogue star at the cursor: where (units from the centre), how much light it has pulled
 uniform vec4 uKeep;     // the intro copy's box: left, top, right, bottom (CSS px)
 uniform vec3 uKeepSoft; // how far the dimming around it reaches, top of the name, bottom of the nav
 uniform float uDot;
@@ -264,11 +266,18 @@ void main() {
     size = 0.9;
     depth = 1.0;
     thrown = false;
-  } else {
+  } else if (kind < 4.5) {
     // The flash at the heart of an explosion.
     alpha = uBlast.y;
     sprite = 3.0;
     shape = 2.0;
+    thrown = false;
+  } else {
+    // The rogue star itself: a small four-pointed star at the cursor.
+    q = uRogue.xy;
+    alpha = smoothstep(0.0, 0.25, uRogue.z) * (0.85 + 0.15 * sin(t * 7.0));
+    sprite = 44.0 / uScale;
+    shape = 3.0;
     thrown = false;
   }
 
@@ -282,18 +291,27 @@ void main() {
     depth = mix(depth, 1.0, uBlast.x);
   }
 
-  if (kind < 2.5 && uLens.z > 0.001) {
-    // The cursor's lens: light passing near it is bent outward into a ring
-    // (the point-lens equation), brightened as it bunches up, and twisted.
-    vec2 d = q - uLens.xy;
-    float b = length(d) + 0.0001;
-    float e = uLens.z;
-    float u = b / e;
-    float image = 0.5 * (b + sqrt(b * b + 4.0 * e * e));
-    float gain = (u * u + 2.0) / (u * sqrt(u * u + 4.0));
-    alpha *= min(0.5 * (gain + 1.0), 2.2);
-    float twist = 0.7 * exp(-u * u / 5.0);
-    q = uLens.xy + rotate(d / b * image, twist);
+  if (kind > 0.5 && kind < 2.5 && uRogue.z > 0.001) {
+    // The rogue star tears light off the disk. Some of what passes near it
+    // (whole trails at a time) is pulled in, wound round along spiral arms
+    // on the way, and spun into a small tilted disk round the star.
+    float id = kind > 1.5 ? extra * 3.1 + 0.7 : seed;
+    vec2 d = q - uRogue.xy;
+    float b = length(d) * uScale; // CSS px
+    float reach = 200.0 * (0.55 + 0.45 * uRogue.z);
+    float pull = uRogue.z * smoothstep(reach, reach * 0.5, b) * step(hash(id + 21.7), 0.5);
+    if (pull > 0.0) {
+      float rr = 9.0 + 70.0 * pow(hash(id + 4.3), 0.9); // CSS px from the star
+      float spin = 2.6 * sqrt(9.0 / rr);
+      float ang = kind > 1.5
+        ? hash(id + 8.1) * 6.2832 + t * spin - aA.z * 1.6 // a trail curls round as an arc
+        : atan(d.y, d.x) + t * spin;
+      vec2 ring = rotate(vec2(cos(ang), 0.42 * sin(ang)), -0.5) * rr / uScale;
+      vec2 path = rotate(d, pull * 2.6) * (1.0 - pull);
+      q = uRogue.xy + mix(path, ring, smoothstep(0.2, 1.0, pull));
+      alpha *= mix(1.0, kind > 1.5 ? 0.5 : 1.2, pull);
+      depth = mix(depth, 1.0, pull); // stolen light is drawn over the sphere
+    }
   }
 
   // Anything behind the sphere is hidden by it.
@@ -322,7 +340,7 @@ attribute vec2 aXY;
 void main() { gl_Position = vec4(aXY, 0.0, 1.0); }
 `;
 
-/** Film grain, the light of the disk, drifting clouds, and an explosion's flash and shockwave. */
+/** Film grain, the light of the disk, drifting clouds, an explosion's flash and shockwave, and the rogue star's glow. */
 const SKY_FRAG = `
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
@@ -337,6 +355,7 @@ uniform vec2 uView;  // tilt, roll
 uniform float uGlow;
 uniform float uFlash;
 uniform vec2 uWave;  // shockwave radius (units), strength
+uniform vec4 uRogue; // the rogue star: device px from the bottom left, strength, device px per CSS px
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 
@@ -384,6 +403,10 @@ void main() {
   a += uFlash * 0.45 * exp(-d / 1.8) * (1.0 - sphere);
   a += uWave.y * 0.2 * exp(-pow((d - uWave.x) / width, 2.0)) * (1.0 - sphere);
   a += uWave.y * 0.04 * exp(-max(uWave.x - d, 0.0) / 1.5) * smoothstep(uWave.x + width, uWave.x - width, d) * (1.0 - sphere);
+
+  // The rogue star's glow, and the faint haze of the light it has gathered.
+  float ld = length(p - uRogue.xy) / uRogue.w;
+  a += uRogue.z * (0.12 * exp(-ld / 10.0) + 0.05 * exp(-ld / 70.0));
 
   gl_FragColor = vec4(1.0, 1.0, 1.0, clamp(a, 0.0, 1.0));
 }
@@ -438,8 +461,8 @@ export const createGalaxy = (canvas, { reduced = false } = {}) => {
     pointer: { x: -1e4, y: -1e4, inside: false, movedAt: -1e9 },
     view: VIEW.slice(),
     lean: [0, 0], // CSS px
-    lens: [-1e4, -1e4], // CSS px, following the cursor
-    lensOn: 0, // 0 → 1 while the cursor is over the galaxy
+    rogue: [-1e4, -1e4], // CSS px: the rogue star, following the cursor
+    rogueOn: 0, // how much light it has pulled in, 0 → 1
     blastAt: -1e9,
   };
 
@@ -453,10 +476,13 @@ export const createGalaxy = (canvas, { reduced = false } = {}) => {
   /** The centre in CSS px, leaning toward the cursor. */
   const centre = () => [state.layout.cx + state.lean[0], state.layout.cy + state.lean[1]];
 
+  /** Whether (x, y) is over the galaxy, and clear of the intro copy. */
   const hits = (x, y) => {
     if (!state.layout) return false;
     const [cx, cy] = centre();
-    return Math.hypot(x - cx, y - cy) < state.layout.R * 6;
+    const [left, top, right, bottom] = state.layout.keep;
+    const onCopy = x > left - 16 && x < right + 16 && y > top - 16 && y < bottom + 16;
+    return !onCopy && Math.hypot(x - cx, y - cy) < state.layout.R * 6;
   };
 
   /** The explosion's state right now. */
@@ -500,6 +526,7 @@ export const createGalaxy = (canvas, { reduced = false } = {}) => {
     gl.uniform1f(k.uGlow, form);
     gl.uniform1f(k.uFlash, Math.min(1, boom.flash));
     gl.uniform2f(k.uWave, ...boom.wave);
+    gl.uniform4f(k.uRogue, state.rogue[0] * dpr, (H - state.rogue[1]) * dpr, state.rogueOn, dpr);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.disableVertexAttribArray(aXY);
 
@@ -521,7 +548,7 @@ export const createGalaxy = (canvas, { reduced = false } = {}) => {
     gl.uniform1f(u.uForm, form);
     gl.uniform3f(u.uBlast, boom.out, boom.flash, boom.age);
     gl.uniform2f(u.uWave, ...boom.wave);
-    gl.uniform3f(u.uLens, (state.lens[0] - cx) / R, (cy - state.lens[1]) / R, (LENS / R) * state.lensOn);
+    gl.uniform3f(u.uRogue, (state.rogue[0] - cx) / R, (cy - state.rogue[1]) / R, state.rogueOn);
     gl.uniform4f(u.uKeep, ...layout.keep);
     gl.uniform3f(u.uKeepSoft, 80, layout.nameTop, layout.navH);
     gl.uniform1f(u.uDot, clamp(R * 0.017, 1, 1.5) * dpr);
@@ -550,11 +577,14 @@ export const createGalaxy = (canvas, { reduced = false } = {}) => {
       : [0, 0];
     state.lean = state.lean.map((v, i) => approach(v, lean[i], 1.2, dt));
 
-    // Over the galaxy, the cursor's lens grows in and trails it a little.
+    // Over the galaxy the cursor becomes the rogue star. It pulls light in
+    // slowly and lets it go a little faster; once taken away, it stays put
+    // while the light falls back.
     const over = pointer.inside && hits(pointer.x, pointer.y);
-    state.lensOn = approach(state.lensOn, over ? 1 : 0, over ? 3 : 2, dt);
+    state.rogueOn = approach(state.rogueOn, over ? 1 : 0, over ? 1.1 : 1.8, dt);
     const at = [pointer.x, pointer.y];
-    state.lens = state.lensOn < 0.01 ? at : state.lens.map((v, i) => approach(v, at[i], 9, dt));
+    if (state.rogueOn < 0.01) state.rogue = at;
+    else if (over) state.rogue = state.rogue.map((v, i) => approach(v, at[i], 16, dt));
   };
 
   const tick = (now) => {
