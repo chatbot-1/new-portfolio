@@ -51,10 +51,12 @@ In Cloudinary, open **Media Library** and upload a photo. Give it the exact **Pu
 - Running: `portfolio/adventure/running-01`, `running-02`, `running-03`, `running-04`
 - Horse riding: `portfolio/adventure/horse-01`, `horse-02`, `horse-03`, `horse-04`
 
-The numbers set the carousel order. If you only have three photos for an activity, upload the first three. The fourth slide will remain a placeholder until you add its photo.
+The numbers set the frame order on that activity's film strip. If you only have three photos for an activity, upload the first three. The fourth frame will read "Photo coming soon" until you add its photo.
+
+Photos can be in colour: the site requests every photo in greyscale, so the page stays black and white.
 
 ## 4. Replace a photo later
 
 In Cloudinary's Media Library, upload the new photo and give it the **same Public ID** as the photo you are replacing. Choose **overwrite** or **replace** if prompted. Keep the ID unchanged; the portfolio will then show the new image without a code change. Cloudinary may take a little time to refresh a cached image.
 
-The site automatically requests optimized image sizes and smaller carousel thumbnails. If the profile image is missing, the site shows its existing bundled portrait instead.
+The site automatically requests optimized image sizes: cropped 3:2 frames for the film strips and larger, uncropped versions for the full-screen viewer. The profile photo is cropped around your face. If the profile image is missing, the site shows its existing bundled portrait instead.

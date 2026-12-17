@@ -1,20 +1,78 @@
 import { FiArrowUpRight } from "react-icons/fi";
-import { experiences, leadership } from "../data/portfolio";
-import SectionHeading from "./SectionHeading";
-import Reveal from "./Reveal";
+import { experiences, leadership, profile } from "../data/portfolio";
 
 const Experience = () => (
-  <section id="work" className="work-section container-x section-space">
-    <SectionHeading index="03" eyebrow="The work so far" title={<>Built with intent.<br /><span className="accent-italic">Grown through people.</span></>} />
-    <div className="work-timeline">
-      {experiences.map((exp, i) => (
-        <Reveal key={exp.company} delay={i * 90} className="work-entry">
-          <div className="work-date"><span>0{i + 1}</span><p>{exp.period}</p></div>
-          <div className="work-main"><div className="work-titleline"><div><h3>{exp.role}</h3><a href={exp.url} target="_blank" rel="noreferrer">{exp.company}<FiArrowUpRight /></a></div><span>{exp.location}</span></div><p className="work-summary">{exp.summary}</p><ul>{exp.highlights.map((point, j) => <li key={j}>{point}</li>)}</ul><div className="work-tags">{exp.tags.map((tag) => <span key={tag}>{tag}</span>)}</div></div>
-        </Reveal>
-      ))}
+  <section id="experience" className="section" data-nav="dark">
+    <div className="wrap layout">
+      <h2 className="section-label">Experience</h2>
+
+      <div className="layout-main">
+        <ol className="roles">
+          {experiences.map((exp) => (
+            <li key={exp.company} className="role">
+              <p className="role-year" aria-hidden="true">{exp.start}</p>
+              <div className="role-body">
+                <h3 className="role-title">
+                  {exp.role}
+                  <a href={exp.url} target="_blank" rel="noreferrer">
+                    {exp.company} <FiArrowUpRight aria-hidden="true" />
+                  </a>
+                </h3>
+                <p className="role-meta">
+                  <span>{exp.period}</span>
+                  <span>{exp.location}</span>
+                </p>
+                <p className="role-summary">{exp.summary}</p>
+
+                {exp.metrics && (
+                  <dl className="role-metrics">
+                    {exp.metrics.map((metric) => (
+                      <div key={metric.label}>
+                        <dt>{metric.label}</dt>
+                        <dd>{metric.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+
+                <ul className="role-points">
+                  {exp.highlights.map((point) => <li key={point.slice(0, 32)}>{point}</li>)}
+                </ul>
+                <ul className="tags" aria-label="Tools">
+                  {exp.tags.map((tag) => <li key={tag}>{tag}</li>)}
+                </ul>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <div className="sub-grid">
+          <div>
+            <h3 className="sub-label">Leadership</h3>
+            <ul className="plain-list">
+              {leadership.map((item) => (
+                <li key={item.role}>
+                  <p className="plain-title">{item.role}</p>
+                  <p className="plain-meta">{item.org}, {item.period}</p>
+                  <p>{item.note}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h3 className="sub-label">Education</h3>
+            <ul className="plain-list">
+              <li>
+                <p className="plain-title">{profile.education.degree}</p>
+                <p className="plain-meta">{profile.education.school}, {profile.education.period}</p>
+                <p>{profile.education.location}</p>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
     </div>
-    <Reveal className="community-strip" delay={130}><div><span className="community-label">Beyond the day job</span><h3>Build communities.<br /><i>Share what you know.</i></h3></div><div className="community-items">{leadership.map((item) => <article key={item.role}><span>{item.period}</span><strong>{item.role}</strong><small>{item.note}</small></article>)}</div></Reveal>
   </section>
 );
+
 export default Experience;

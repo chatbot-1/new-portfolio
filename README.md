@@ -2,16 +2,17 @@
 
 A personal portfolio for my work as a software engineer, the projects I build, and the things I enjoy outside of tech.
 
-The site includes a scroll-driven project showcase, an interactive photo carousel, and details about my experience, skills, and interests.
+The whole site is black and white. The hero portrait is drawn live as 1-bit dithered pixels, and moving the cursor brings it into focus. Each project runs a small live demo of its core idea, and the page turns from black to white as a sun rises into the "Off the clock" section.
 
 ## What’s inside
 
+- **Hero:** A dithered portrait with a focus lens that follows the cursor.
 - **About:** A little about me and how I approach building software.
-- **Experience:** My work at Ednius and community leadership.
-- **Projects:** Three independent projects exploring climate risk, local AI evaluation, and distributed rate limiting.
+- **Work:** Three independent projects, each with a live demo: a Monte Carlo rainfall simulation (Varsaa), a local-judge grading pipeline (Juror), and a burst of 500 requests held to a limit of 100 (Governor).
+- **Experience:** My work at Ednius, community leadership, and education.
 - **Skills:** Software engineering, data analysis, statistics, and cloud tools.
-- **Off the clock:** Bike rides, defence SSBs, running, and horse riding.
-- **Contact:** Links to reach me and find me online.
+- **Off the clock:** Bike rides, defence SSBs, running, and horse riding, laid out as film contact sheets with a full-screen photo viewer.
+- **Contact:** Email, links to find me online, and my local time in India.
 
 ## Selected projects
 
@@ -37,10 +38,18 @@ A distributed rate limiter for Node.js with token bucket and sliding window algo
 
 ## Built with
 
-- React
-- Vite
-- Tailwind CSS
-- Cloudinary for profile and activity photos
+- React and Vite
+- Plain CSS in `src/index.css` (Tailwind supplies only its base reset)
+- Raw WebGL for the hero: a rider and motorcycle drawn in ~42k points, in front
+  of a spiral galaxy whose black hole bends light with the point-lens equation
+- Canvas 2D for the project demos, the skill art and the photos that develop
+  out of halftone dots in Off the clock
+- Funnel Display and Funnel Sans for type, Doto for measured numbers
+- Cloudinary for activity photos, served in greyscale
+
+The hero's point cloud (`src/assets/apparition.bin`) is generated from a photo
+by `scripts/build-apparition.py`; the photo itself never ships with the site.
+The script's header explains how to run it.
 
 ## Run locally
 
@@ -83,7 +92,8 @@ If Netlify builds the site from GitHub, add `VITE_CLOUDINARY_CLOUD_NAME` to the 
 
 ## Updating the content and photos
 
-- Update portfolio text, project details, skills, and links in [`src/data/portfolio.js`](./src/data/portfolio.js).
+- Update portfolio text, project details, skills, and links in [`src/data/portfolio.js`](./src/data/portfolio.js). Each project's `demo` field picks its live demo from [`src/components/demos`](./src/components/demos); remove it to show no demo.
+- The hero portrait is [`src/assets/cover.jpeg`](./src/assets/cover.jpeg). If you swap it, update `FOCUS` in [`src/components/Hero.jsx`](./src/components/Hero.jsx) to the face's position in the new photo (as fractions of its width and height).
 - Profile and activity photos are loaded from Cloudinary, so you can replace photos there without changing the components. See [`CLOUDINARY_PHOTOS.md`](./CLOUDINARY_PHOTOS.md) for setup and photo instructions.
 - Keep `.env.local` on your computer; don’t commit it to GitHub.
 

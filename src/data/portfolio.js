@@ -9,11 +9,15 @@ export const profile = {
   role: "Software Engineer",
   company: "Ednius",
   companyUrl: "https://www.ednius.com/",
-  location: "Remote · India",
+  location: "Remote, India",
+  timeZone: "Asia/Kolkata",
   email: "atulsingh.conn@gmail.com",
   resumeUrl:
     "https://drive.google.com/file/d/1WLJCkZpw8eBuiF0kPGRNEpwkTvzFzFe8/view?usp=sharing",
   tagline: "Software engineer who likes building useful things.",
+  intro:
+    "I build products end to end, from the data model to the deploy. Right now that means an AI grading platform at Ednius.",
+  statement: "I like making complex things feel clear, useful, and human.",
   about: [
     "I'm Atul, a software engineer who enjoys building products end to end, from the data model to the deploy. These days I work across the stack at Ednius, mostly with React, TypeScript, Azure, and Python.",
     "I like keeping things simple and reliable, picking up new tools, and learning from other people who build. When I'm not shipping, I help run a FlutterFlow developer community and started my college's first GDSC chapter.",
@@ -35,10 +39,10 @@ export const profile = {
 
 export const quickFacts = [
   { label: "Role", value: "Software Engineer, Ednius" },
-  { label: "Based in", value: "India · Remote" },
-  { label: "Focus", value: "Full-stack & AI systems" },
+  { label: "Based in", value: "India, working remotely" },
+  { label: "Focus", value: "Full-stack and AI systems" },
   { label: "Education", value: "B.Tech, Information Technology" },
-  { label: "Community", value: "GDSC Lead · FlutterFlow" },
+  { label: "Community", value: "GDSC Lead, FlutterFlow organizer" },
 ];
 
 export const socials = [
@@ -64,9 +68,15 @@ export const experiences = [
     company: "Ednius Inc.",
     url: "https://www.ednius.com/",
     period: "Feb 2024 – Present",
+    start: "2024",
     location: "Remote",
     summary:
       "Work across the stack on an AI-powered grading platform built with React, TypeScript, Azure, and Python.",
+    metrics: [
+      { value: "60,000+", label: "graded responses delivered to Canvas" },
+      { value: "97%", label: "grading accuracy" },
+      { value: "< 24 h", label: "turnaround, down from 1–2 weeks" },
+    ],
     highlights: [
       "Helped build a multi-agent AI grading engine that evaluates essays, short answers, math, code, diagrams, and handwriting against instructor rubrics, cutting turnaround from 1–2 weeks to under 24 hours.",
       "Shipped instructor tools for rubric configuration, grade review/override, and class-wide learning analytics used across partner universities.",
@@ -80,6 +90,7 @@ export const experiences = [
     company: "FlutterFlow Developer Group",
     url: "https://www.meetup.com/",
     period: "Jan 2025 – Present",
+    start: "2025",
     location: "Prayagraj",
     summary:
       "Co-organize monthly meetups and technical sessions for a 500+ member developer community.",
@@ -105,9 +116,14 @@ export const leadership = [
   },
 ];
 
+// `demo` picks the live illustration shown beside each project
+// (see src/components/demos). Leave it out to show no demo.
 export const projects = [
   {
     name: "Varsaa",
+    demo: "rainfall",
+    discipline: "Climate data and risk modelling",
+    headline: "A rainfall index with real-world stakes.",
     blurb:
       "A rainfall-index insurance simulator for sesame farmers in Jalaun, Uttar Pradesh. Using 44 seasons of CHIRPS satellite rainfall data, it fits payout models, back-tests triggers, prices policies with Monte Carlo simulation, and measures uncertainty and basis risk in an interactive dashboard.",
     tags: ["Python", "Google Earth Engine", "Statistics", "Streamlit"],
@@ -118,6 +134,9 @@ export const projects = [
   },
   {
     name: "Juror",
+    demo: "judge",
+    discipline: "Applied AI and evaluation",
+    headline: "A closer look at the model doing the judging.",
     blurb:
       "A zero-cost LLM evaluation toolkit that scores model outputs against a rubric using a local model as judge, running entirely on Ollama with no external API cost. Surfaced a self-eval bias across 84 real grades and ships a Streamlit dashboard reading live from SQLite, with 35 passing tests.",
     tags: ["Python", "Ollama", "Streamlit", "SQLite"],
@@ -127,9 +146,13 @@ export const projects = [
     ],
     github: "https://github.com/chatbot-1/juror",
     live: "https://pypi.org/project/juror/",
+    liveLabel: "PyPI",
   },
   {
     name: "Governor",
+    demo: "ratelimit",
+    discipline: "Open-source infrastructure",
+    headline: "A rate limiter that keeps its promise.",
     blurb:
       "An open-source distributed rate limiter for Node.js with token bucket, sliding window log, and sliding window counter algorithms behind one interface, plus an atomic Redis-backed mode via Lua scripting. Proved and fixed a real race condition and benchmarked all three at ~2M ops/sec locally.",
     tags: ["TypeScript", "Redis", "Node.js", "Lua"],
@@ -139,36 +162,96 @@ export const projects = [
     ],
     github: "https://github.com/chatbot-1/governor",
     live: "https://www.npmjs.com/package/@chatbot-1/governor",
+    liveLabel: "npm",
   },
 ];
 
 export const skillGroups = [
   {
-    title: "Data & Analysis",
-    items: ["Python", "pandas", "NumPy", "SciPy", "statsmodels", "Matplotlib", "Seaborn", "SQL", "Jupyter", "Streamlit", "Google Earth Engine", "CHIRPS", "PyMannKendall"],
-  },
-  {
-    title: "Statistics & Modelling",
-    items: ["Probability modelling", "Monte Carlo simulation", "Bootstrap resampling", "Linear regression", "Trend analysis", "Hypothesis testing", "Out-of-sample validation", "Risk modelling"],
-  },
-  {
-    title: "Insurance & Climate",
-    items: ["Parametric insurance", "Basis risk analysis", "Insurance pricing", "Climate and rainfall data"],
-  },
-  {
     title: "Languages",
     items: ["Python", "SQL", "JavaScript (ES6+)", "TypeScript", "Java"],
   },
   {
-    title: "Tools & Cloud",
-    items: ["Git", "GitHub", "Pytest", "Requests", "lxml", "Microsoft Azure", "Azure SQL", "AWS", "React", "Node.js"],
+    title: "Data & analysis",
+    items: ["pandas", "NumPy", "SciPy", "statsmodels", "Matplotlib", "Seaborn", "Jupyter", "Streamlit", "Google Earth Engine", "CHIRPS", "PyMannKendall"],
   },
+  {
+    title: "Statistics & modelling",
+    items: ["Probability modelling", "Monte Carlo simulation", "Bootstrap resampling", "Linear regression", "Trend analysis", "Hypothesis testing", "Out-of-sample validation", "Risk modelling"],
+  },
+  {
+    title: "Insurance & climate",
+    items: ["Parametric insurance", "Basis risk analysis", "Insurance pricing", "Climate and rainfall data"],
+  },
+  {
+    title: "Tools & cloud",
+    items: ["React", "Node.js", "Microsoft Azure", "Azure SQL", "AWS", "Git", "GitHub", "Pytest", "Requests", "lxml"],
+  },
+];
+
+// The three ways of working in the Skills section. `groups` names entries
+// in skillGroups above; `art` picks the dot illustration for each.
+export const practices = [
+  {
+    art: "build",
+    title: "Build",
+    subtitle: "Products and systems",
+    description: "Turn a useful idea into software people can rely on.",
+    example: "At Ednius, I work across the stack on an AI-powered grading platform.",
+    link: { href: "#experience", label: "See my experience" },
+    groups: ["Languages", "Tools & cloud"],
+  },
+  {
+    art: "signal",
+    title: "Find the signal",
+    subtitle: "Data and analysis",
+    description: "Find the useful pattern in messy, real-world information.",
+    example: "In Juror, I examined 84 real grades to see how a local model judged its own work.",
+    link: { href: "#project-juror", label: "See Juror" },
+    groups: ["Data & analysis"],
+  },
+  {
+    art: "risk",
+    title: "Understand the risk",
+    subtitle: "Uncertainty and modelling",
+    description: "Test assumptions and understand the outcomes they leave behind.",
+    example: "In Varsaa, I back-tested rainfall triggers across 44 seasons and measured basis risk.",
+    link: { href: "#project-varsaa", label: "See Varsaa" },
+    groups: ["Statistics & modelling", "Insurance & climate"],
+  },
+];
+
+// The spirit board in About. `spell` is what the planchette spells out:
+// letters, or YES / NO for the corners of the board.
+export const spiritBoard = {
+  greeting: "HELLO",
+  prompt: "Ask it a question.",
+  questions: [
+    { question: "Who's there?", spell: "ATUL", answer: "Atul Singh, software engineer at Ednius." },
+    { question: "Where are you?", spell: "INDIA", answer: "India, working remotely." },
+    { question: "What do you build?", spell: "PRODUCTS", answer: profile.intro },
+    { question: "Are you open to work?", spell: "YES", answer: "Yes. Open to new opportunities." },
+    {
+      question: "What do you do after hours?",
+      spell: "RIDE",
+      answer: "Bike rides, running, horse riding, and Defence SSBs.",
+    },
+  ],
+};
+
+// Photos load from Cloudinary as portfolio/adventure/<photoId>-01 … -04.
+// See CLOUDINARY_PHOTOS.md to add or replace them.
+export const pursuits = [
+  { photoId: "bike", title: "Bike rides", note: "The long way home is usually the better one." },
+  { photoId: "ssb", title: "Defence SSBs", note: "A test of character, clarity, and showing up fully." },
+  { photoId: "running", title: "Running", note: "Find a rhythm. Stay with it. See where it takes you." },
+  { photoId: "horse", title: "Horse riding", note: "A different kind of focus, built on patience and trust." },
 ];
 
 export const navLinks = [
   { id: "about", label: "About" },
-  { id: "projects", label: "Projects" },
   { id: "work", label: "Work" },
+  { id: "experience", label: "Experience" },
   { id: "skills", label: "Skills" },
   { id: "life", label: "Off the clock" },
   { id: "contact", label: "Contact" },
