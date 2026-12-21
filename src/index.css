@@ -897,6 +897,18 @@ html.menu-open .nav {
   touch-action: pan-y;
 }
 
+/* Taps and sideways drags move you; vertical swipes still scroll the page. */
+.demo-canvas-map {
+  touch-action: pan-y;
+}
+
+/* Below 520px the radar stacks its map above its list, so it needs height. */
+@media (max-width: 560px) {
+  .demo-canvas.demo-canvas-map {
+    aspect-ratio: 4 / 5;
+  }
+}
+
 .demo-panel {
   display: flex;
   flex-wrap: wrap;

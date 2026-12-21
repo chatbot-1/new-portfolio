@@ -8,7 +8,7 @@ The whole site is black and white. The hero portrait is drawn live as 1-bit dith
 
 - **Hero:** A dithered portrait with a focus lens that follows the cursor.
 - **About:** A little about me and how I approach building software.
-- **Work:** Three independent projects, each with a live demo: a Monte Carlo rainfall simulation (Varsaa), a local-judge grading pipeline (Juror), and a burst of 500 requests held to a limit of 100 (Governor).
+- **Work:** Four independent projects, each with a live demo: a Monte Carlo rainfall simulation (Varsaa), a local-judge grading pipeline (Juror), a burst of 500 requests held to a limit of 100 (Governor), and a geohash radar that ranks nearby listeners by shared taste (Hearby).
 - **Experience:** My work at Ednius, community leadership, and education.
 - **Skills:** Software engineering, data analysis, statistics, and cloud tools.
 - **Off the clock:** Bike rides, defence SSBs, running, and horse riding, laid out as film contact sheets with a full-screen photo viewer.
