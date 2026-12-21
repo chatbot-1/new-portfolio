@@ -1,10 +1,11 @@
 import { FiArrowUpRight, FiGithub } from "react-icons/fi";
 import { projects } from "../data/portfolio";
 import JudgeDemo from "./demos/JudgeDemo";
+import RadarDemo from "./demos/RadarDemo";
 import RainfallDemo from "./demos/RainfallDemo";
 import RateLimitDemo from "./demos/RateLimitDemo";
 
-const demos = { rainfall: RainfallDemo, judge: JudgeDemo, ratelimit: RateLimitDemo };
+const demos = { rainfall: RainfallDemo, judge: JudgeDemo, ratelimit: RateLimitDemo, radar: RadarDemo };
 
 const Project = ({ project }) => {
   const Demo = demos[project.demo];
@@ -46,7 +47,7 @@ const Project = ({ project }) => {
               )}
               {project.live && (
                 <a className="text-link" href={project.live} target="_blank" rel="noreferrer">
-                  Install from {project.liveLabel} <FiArrowUpRight aria-hidden="true" />
+                  {project.liveText} <FiArrowUpRight aria-hidden="true" />
                 </a>
               )}
             </p>
@@ -63,7 +64,7 @@ const Work = () => (
       <div className="layout work-intro">
         <h2 className="section-label">Selected work</h2>
         <p className="layout-main section-lede">
-          Three independent projects where the interesting part was the problem itself. Each one runs a small
+          Four independent projects where the interesting part was the problem itself. Each one runs a small
           live version of its core idea below.
         </p>
       </div>

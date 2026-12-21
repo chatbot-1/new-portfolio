@@ -146,7 +146,7 @@ export const projects = [
     ],
     github: "https://github.com/chatbot-1/juror",
     live: "https://pypi.org/project/juror/",
-    liveLabel: "PyPI",
+    liveText: "Install from PyPI",
   },
   {
     name: "Governor",
@@ -162,7 +162,23 @@ export const projects = [
     ],
     github: "https://github.com/chatbot-1/governor",
     live: "https://www.npmjs.com/package/@chatbot-1/governor",
-    liveLabel: "npm",
+    liveText: "Install from npm",
+  },
+  {
+    name: "Hearby",
+    demo: "radar",
+    discipline: "Full-stack product and location privacy",
+    headline: "A radar that knows your block, never your spot.",
+    blurb:
+      "A music-based way to meet people nearby: party rooms you join with a QR code, and a radar that shows who's around only while you choose to be visible. Your browser sends a 150 m geohash cell, never coordinates. People are ranked by shared artists and genres from Spotify or Last.fm, and chat opens only after a mutual connect.",
+    tags: ["React", "TypeScript", "Python", "Flask"],
+    impact: [
+      { value: "150 m", label: "the only location that leaves your browser" },
+      { value: "0", label: "coordinates stored on the server" },
+    ],
+    github: "https://github.com/chatbot-1/hearby",
+    live: "https://hearby.controlatul.workers.dev",
+    liveText: "Open the live app",
   },
 ];
 
