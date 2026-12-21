@@ -6,7 +6,8 @@ import { prefersReducedMotion, useFitText } from "../lib/hooks";
 import { ARTIFACTS, createArtifact } from "./hero/artifact";
 import { createGalaxy, drawGalaxyStill } from "./hero/galaxy";
 
-// What hangs in the hero. `?hero=shattered` (or cube, galaxy) picks one.
+// What hangs in the hero. Visitors switch with the pills; `?hero=shattered`
+// (or cube, galaxy) opens on one.
 const HERO_KINDS = ["cube", "shattered", "galaxy"];
 const KIND_LABELS = { cube: ARTIFACTS.cube.label, shattered: ARTIFACTS.shattered.label, galaxy: "Galaxy" };
 const GALAXY_HINT = "Hover to steal its light. Click to blow it apart.";
@@ -64,14 +65,30 @@ const layoutFor = (W, H, name, intro, copy) => {
   };
 };
 
+/** Keeps the address in step with the hero, so a link opens on the same one. */
+const rememberKind = (kind) => {
+  const url = new URL(window.location.href);
+  if (kind === HERO_KINDS[0]) url.searchParams.delete("hero");
+  else url.searchParams.set("hero", kind);
+  window.history.replaceState(window.history.state, "", url);
+};
+
 const Hero = () => {
   const sectionRef = useRef(null);
   const canvasRef = useRef(null);
+  const switchRef = useRef(null);
   const nameRef = useRef(null);
   const introRef = useRef(null);
   const [ready, setReady] = useState(false);
   const [hinted, setHinted] = useState(false);
-  const [kind] = useState(heroKind);
+  const [kind, setKind] = useState(heroKind);
+
+  const choose = (next) => {
+    if (next === kind) return;
+    setKind(next);
+    setHinted(false);
+    rememberKind(next);
+  };
 
   useFitText(nameRef);
 
@@ -98,6 +115,8 @@ const Hero = () => {
         bottom: Math.max(...parts.map((r) => r.bottom)),
       };
       const layout = layoutFor(box.width, box.height, rel(nameRef.current), rel(introRef.current), copy);
+      // The switcher, which an artifact keeps clear of.
+      layout.chrome = switchRef.current ? rel(switchRef.current) : null;
       return { W: box.width, H: box.height, dpr, layout };
     };
 
@@ -210,22 +229,23 @@ const Hero = () => {
 
   return (
     <section id="top" ref={sectionRef} className={`hero${ready ? " is-ready" : ""}`} data-nav="blend">
+      {/* A fresh canvas for each: the galaxy draws with WebGL, the artifacts in 2D,
+          and a canvas can't switch between the two. */}
       <canvas
+        key={kind}
         ref={canvasRef}
         className="hero-canvas"
         role="img"
         aria-label={kind === "galaxy" ? GALAXY_ARIA : ARTIFACTS[kind].aria}
       />
 
-      {import.meta.env.DEV && (
-        <nav className="hero-switch" aria-label="Hero object (shown in development only)">
-          {HERO_KINDS.map((option) => (
-            <a key={option} href={`?hero=${option}`} aria-current={option === kind ? "true" : undefined}>
-              {KIND_LABELS[option]}
-            </a>
-          ))}
-        </nav>
-      )}
+      <div ref={switchRef} className="hero-switch" role="group" aria-label="Choose what hangs in the hero">
+        {HERO_KINDS.map((option) => (
+          <button key={option} type="button" aria-pressed={option === kind} onClick={() => choose(option)}>
+            {KIND_LABELS[option]}
+          </button>
+        ))}
+      </div>
 
       <div ref={introRef} className="hero-intro">
         <p className="hero-lede">{profile.intro}</p>

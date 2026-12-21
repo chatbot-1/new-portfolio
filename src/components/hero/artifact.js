@@ -28,12 +28,12 @@ import { clamp } from "../../lib/canvas";
 
 export const ARTIFACTS = {
   cube: {
-    label: "The Cube",
+    label: "Cube",
     hint: "Drag to spin it. Click to wake it.",
     aria: "A black cube balanced on one corner, rim-lit, glyphs carved into its faces, a thread of light falling from its lowest corner into rising dust.",
   },
   shattered: {
-    label: "Shattered Monolith",
+    label: "Monolith",
     hint: "Drag to twist it. Click to make it whole.",
     aria: "A black monolith broken into five floating pieces, glyphs carved into them, light and dust leaking from the cracks between.",
   },
@@ -703,7 +703,13 @@ export const createArtifact = (canvas, { kind = "cube", reduced = false } = {}) 
       // Fit the artifact and its pool of light into the room between the
       // nav and the name, so nothing runs down behind the letters.
       const [up, down] = cube ? [185, 280] : [250, 290];
-      const top = layout.navH + 20;
+      let top = layout.navH + 20;
+      // Below the switcher, where it sits over the artifact's column.
+      const { chrome } = layout;
+      const reach = 190 * (layout.G / 420);
+      if (chrome && chrome.left < layout.cx + reach && chrome.right > layout.cx - reach) {
+        top = Math.max(top, chrome.bottom + 12);
+      }
       const floor = layout.nameTop > top + 120 ? layout.nameTop - 14 : H * 0.62;
       const scale = Math.min(layout.G / 420, (floor - top) / (up + down));
       const cy = top + (floor - top - (up + down) * scale) / 2 + up * scale;

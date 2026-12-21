@@ -527,7 +527,7 @@ html.menu-open .nav {
   opacity: 0 !important;
 }
 
-/* Development only: flip between the hero objects. */
+/* Pills to switch what hangs in the hero. */
 .hero-switch {
   position: absolute;
   top: calc(var(--nav-h) + 40px);
@@ -535,33 +535,53 @@ html.menu-open .nav {
   z-index: 4;
   display: flex;
   gap: 6px;
+  opacity: 0;
 }
 
-.hero-switch a {
-  padding: 5px 10px;
+.hero.is-ready .hero-switch {
+  animation: hero-fade 0.9s ease forwards 1.6s;
+}
+
+.hero-switch button {
+  padding: 6px 12px;
   border: 1px solid #404040;
   border-radius: 999px;
-  color: #a3a3a3;
+  color: var(--muted);
+  font: inherit;
   font-size: 12px;
-  text-decoration: none;
+  line-height: 1;
   background: #000;
-  transition: color 0.2s, border-color 0.2s;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background-color 0.2s;
 }
 
-.hero-switch a:hover {
-  color: #fff;
-  border-color: #a3a3a3;
+.hero-switch button:hover {
+  color: var(--fg);
+  border-color: var(--muted);
 }
 
-.hero-switch a[aria-current] {
-  color: #000;
-  background: #fff;
-  border-color: #fff;
+.hero-switch button[aria-pressed="true"] {
+  color: var(--bg);
+  background: var(--fg);
+  border-color: var(--fg);
+  cursor: default;
 }
 
 @media (hover: none), (pointer: coarse), (max-width: 760px) {
   .hero-switch {
-    top: calc(var(--nav-h) + 10px);
+    top: calc(var(--nav-h) + 8px);
+  }
+
+  .hero-switch button {
+    position: relative;
+    padding: 8px 14px;
+  }
+
+  /* A thumb-sized target around each pill, without making it look bigger. */
+  .hero-switch button::after {
+    content: "";
+    position: absolute;
+    inset: -7px -3px;
   }
 }
 
@@ -2150,9 +2170,14 @@ html.menu-open .nav {
     opacity: 1;
   }
 
+  .hero-switch {
+    opacity: 1;
+  }
+
   .hero.is-ready .hero-char,
   .hero.is-ready .hero-intro,
   .hero.is-ready .hero-hint,
+  .hero.is-ready .hero-switch,
   .viewer[open],
   .viewer-figure img {
     animation: none;
