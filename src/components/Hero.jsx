@@ -3,7 +3,19 @@ import { FiArrowDown, FiArrowUpRight } from "react-icons/fi";
 import { profile } from "../data/portfolio";
 import { clamp } from "../lib/canvas";
 import { prefersReducedMotion, useFitText } from "../lib/hooks";
+import { ARTIFACTS, createArtifact } from "./hero/artifact";
 import { createGalaxy, drawGalaxyStill } from "./hero/galaxy";
+
+// What hangs in the hero. `?hero=shattered` (or cube, galaxy) picks one.
+const HERO_KINDS = ["cube", "shattered", "galaxy"];
+const KIND_LABELS = { cube: ARTIFACTS.cube.label, shattered: ARTIFACTS.shattered.label, galaxy: "Galaxy" };
+const GALAXY_HINT = "Hover to steal its light. Click to blow it apart.";
+const GALAXY_ARIA =
+  "A dark sphere wrapped in a galaxy of orbiting light, drawn in white dust: hundreds of fine trails circling it on a tilted disk, a bright ring hugging it, and old stars scattered across the page.";
+const heroKind = () => {
+  const kind = new URLSearchParams(window.location.search).get("hero");
+  return HERO_KINDS.includes(kind) ? kind : "cube";
+};
 
 /**
  * Places the galaxy in a W×H hero. `name` and `intro` are the measured
@@ -59,13 +71,15 @@ const Hero = () => {
   const introRef = useRef(null);
   const [ready, setReady] = useState(false);
   const [hinted, setHinted] = useState(false);
+  const [kind] = useState(heroKind);
 
   useFitText(nameRef);
 
   useEffect(() => {
     const section = sectionRef.current;
     const canvas = canvasRef.current;
-    const engine = createGalaxy(canvas, { reduced: prefersReducedMotion() });
+    const reduced = prefersReducedMotion();
+    const engine = kind === "galaxy" ? createGalaxy(canvas, { reduced }) : createArtifact(canvas, { kind, reduced });
     let visible = true;
 
     const measure = () => {
@@ -104,16 +118,49 @@ const Hero = () => {
       else engine.stop();
     };
 
+    // An artifact can be grabbed and spun; a drag that moved isn't a click.
+    let grabbed = false;
+    let dragged = false;
+    let downAt = [0, 0];
+
+    const onDown = (event) => {
+      if (!engine?.grab || event.button > 0) return;
+      const [x, y] = local(event);
+      if (!engine.grab(x, y)) return;
+      grabbed = true;
+      dragged = false;
+      downAt = [x, y];
+      canvas.setPointerCapture(event.pointerId);
+      canvas.style.cursor = "grabbing";
+    };
+    const onUp = (event) => {
+      if (!grabbed) return;
+      grabbed = false;
+      engine.release();
+      if (event.pointerType === "touch") engine.leave();
+      canvas.style.cursor = "";
+      if (dragged) setHinted(true);
+    };
     const onMove = (event) => {
-      if (event.pointerType === "touch" || !engine) return;
+      if (!engine || (event.pointerType === "touch" && !grabbed)) return;
       const [x, y] = local(event);
       engine.pointer(x, y);
+      if (grabbed) {
+        if (Math.hypot(x - downAt[0], y - downAt[1]) > 6) dragged = true;
+        return;
+      }
       // Over the galaxy the rogue star stands in for the cursor.
-      canvas.style.cursor = engine.hits(x, y) ? "none" : "";
+      canvas.style.cursor = engine.hits(x, y) ? (kind === "galaxy" ? "none" : "grab") : "";
     };
-    const onLeave = () => engine?.leave();
+    const onLeave = () => {
+      if (!grabbed) engine?.leave();
+    };
     const onClick = () => {
       if (!engine) return;
+      if (dragged) {
+        dragged = false;
+        return;
+      }
       engine.explode();
       setHinted(true);
     };
@@ -123,6 +170,9 @@ const Hero = () => {
     setReady(true);
     section.addEventListener("pointermove", onMove);
     section.addEventListener("pointerleave", onLeave);
+    canvas.addEventListener("pointerdown", onDown);
+    canvas.addEventListener("pointerup", onUp);
+    canvas.addEventListener("pointercancel", onUp);
     canvas.addEventListener("click", onClick);
 
     let resizeFrame = 0;
@@ -147,10 +197,13 @@ const Hero = () => {
       document.removeEventListener("visibilitychange", sync);
       section.removeEventListener("pointermove", onMove);
       section.removeEventListener("pointerleave", onLeave);
+      canvas.removeEventListener("pointerdown", onDown);
+      canvas.removeEventListener("pointerup", onUp);
+      canvas.removeEventListener("pointercancel", onUp);
       canvas.removeEventListener("click", onClick);
       engine?.destroy();
     };
-  }, []);
+  }, [kind]);
 
   let charIndex = 0;
   const words = profile.name.split(" ");
@@ -161,8 +214,18 @@ const Hero = () => {
         ref={canvasRef}
         className="hero-canvas"
         role="img"
-        aria-label="A dark sphere wrapped in a galaxy of orbiting light, drawn in white dust: hundreds of fine trails circling it on a tilted disk, a bright ring hugging it, and old stars scattered across the page."
+        aria-label={kind === "galaxy" ? GALAXY_ARIA : ARTIFACTS[kind].aria}
       />
+
+      {import.meta.env.DEV && (
+        <nav className="hero-switch" aria-label="Hero object (shown in development only)">
+          {HERO_KINDS.map((option) => (
+            <a key={option} href={`?hero=${option}`} aria-current={option === kind ? "true" : undefined}>
+              {KIND_LABELS[option]}
+            </a>
+          ))}
+        </nav>
+      )}
 
       <div ref={introRef} className="hero-intro">
         <p className="hero-lede">{profile.intro}</p>
@@ -176,7 +239,7 @@ const Hero = () => {
       </div>
 
       <p className={`hero-hint ${hinted ? "is-hidden" : ""}`} aria-hidden="true">
-        Hover to steal its light. Click to blow it apart.
+        {kind === "galaxy" ? GALAXY_HINT : ARTIFACTS[kind].hint}
       </p>
 
       <div className="hero-name-wrap">
