@@ -4,18 +4,29 @@ import { profile } from "../data/portfolio";
 import { clamp } from "../lib/canvas";
 import { prefersReducedMotion, useFitText } from "../lib/hooks";
 import { ARTIFACTS, createArtifact } from "./hero/artifact";
+import { KEY_STYLES, createKeys } from "./hero/keys";
 import { createGalaxy, drawGalaxyStill } from "./hero/galaxy";
 
-// What hangs in the hero. Visitors switch with the pills; `?hero=shattered`
-// (or cube, galaxy) opens on one.
-const HERO_KINDS = ["cube", "shattered", "galaxy"];
-const KIND_LABELS = { cube: ARTIFACTS.cube.label, shattered: ARTIFACTS.shattered.label, galaxy: "Galaxy" };
-const GALAXY_HINT = "Hover to steal its light. Click to blow it apart.";
-const GALAXY_ARIA =
-  "A dark sphere wrapped in a galaxy of orbiting light, drawn in white dust: hundreds of fine trails circling it on a tilted disk, a bright ring hugging it, and old stars scattered across the page.";
+// What stands in the hero: the keyboard, in the looks the pills switch
+// between, backlit first. The earlier objects (cube, shattered, galaxy)
+// still open from a link, `?hero=cube`.
+const HERO_KINDS = Object.keys(KEY_STYLES);
+const KNOWN_KINDS = [...HERO_KINDS, "cube", "shattered", "galaxy"];
+const GALAXY = {
+  label: "Galaxy",
+  hint: "Hover to steal its light. Click to blow it apart.",
+  aria: "A dark sphere wrapped in a galaxy of orbiting light, drawn in white dust: hundreds of fine trails circling it on a tilted disk, a bright ring hugging it, and old stars scattered across the page.",
+};
+const about = (kind) => KEY_STYLES[kind] || ARTIFACTS[kind] || GALAXY;
 const heroKind = () => {
   const kind = new URLSearchParams(window.location.search).get("hero");
-  return HERO_KINDS.includes(kind) ? kind : "cube";
+  return KNOWN_KINDS.includes(kind) ? kind : HERO_KINDS[0];
+};
+
+const startEngine = (kind, canvas, reduced) => {
+  if (kind === "galaxy") return createGalaxy(canvas, { reduced });
+  if (KEY_STYLES[kind]) return createKeys(canvas, { reduced, style: KEY_STYLES[kind].style });
+  return createArtifact(canvas, { kind, reduced });
 };
 
 /**
@@ -96,7 +107,7 @@ const Hero = () => {
     const section = sectionRef.current;
     const canvas = canvasRef.current;
     const reduced = prefersReducedMotion();
-    const engine = kind === "galaxy" ? createGalaxy(canvas, { reduced }) : createArtifact(canvas, { kind, reduced });
+    const engine = startEngine(kind, canvas, reduced);
     let visible = true;
 
     const measure = () => {
@@ -117,13 +128,27 @@ const Hero = () => {
       const layout = layoutFor(box.width, box.height, rel(nameRef.current), rel(introRef.current), copy);
       // The switcher, which an artifact keeps clear of.
       layout.chrome = switchRef.current ? rel(switchRef.current) : null;
+      // The name's letters where they come to rest, ignoring the rise they
+      // animate in with, and its font: the keys land on them.
+      const name = nameRef.current;
+      const wrap = name.parentElement;
+      const nameStyle = getComputedStyle(name);
+      layout.nameBottom = rel(name).bottom;
+      layout.nameFont = { family: nameStyle.fontFamily, weight: nameStyle.fontWeight, size: parseFloat(nameStyle.fontSize) };
+      layout.letters = [...name.querySelectorAll(".hero-char")].map((el) => ({
+        char: el.textContent,
+        left: wrap.offsetLeft + el.offsetLeft,
+        top: wrap.offsetTop + el.offsetTop,
+        width: el.offsetWidth,
+        height: el.offsetHeight,
+      }));
       return { W: box.width, H: box.height, dpr, layout };
     };
 
     const resize = () => {
       const { W, H, dpr, layout } = measure();
       if (engine) engine.resize(W, H, dpr, layout);
-      else drawGalaxyStill(canvas, W, H, dpr, layout);
+      else if (kind === "galaxy") drawGalaxyStill(canvas, W, H, dpr, layout);
     };
 
     const local = (event) => {
@@ -169,7 +194,8 @@ const Hero = () => {
         return;
       }
       // Over the galaxy the rogue star stands in for the cursor.
-      canvas.style.cursor = engine.hits(x, y) ? (kind === "galaxy" ? "none" : "grab") : "";
+      if (engine.cursor) canvas.style.cursor = engine.cursor(x, y);
+      else canvas.style.cursor = engine.hits(x, y) ? (kind === "galaxy" ? "none" : "grab") : "";
     };
     const onLeave = () => {
       if (!grabbed) engine?.leave();
@@ -229,23 +255,25 @@ const Hero = () => {
 
   return (
     <section id="top" ref={sectionRef} className={`hero${ready ? " is-ready" : ""}`} data-nav="blend">
-      {/* A fresh canvas for each: the galaxy draws with WebGL, the artifacts in 2D,
-          and a canvas can't switch between the two. */}
+      {/* A fresh canvas for each: some draw with WebGL, some in 2D, and a
+          canvas can't switch between the two. */}
       <canvas
         key={kind}
         ref={canvasRef}
         className="hero-canvas"
         role="img"
-        aria-label={kind === "galaxy" ? GALAXY_ARIA : ARTIFACTS[kind].aria}
+        aria-label={about(kind).aria}
       />
 
-      <div ref={switchRef} className="hero-switch" role="group" aria-label="Choose what hangs in the hero">
-        {HERO_KINDS.map((option) => (
-          <button key={option} type="button" aria-pressed={option === kind} onClick={() => choose(option)}>
-            {KIND_LABELS[option]}
-          </button>
-        ))}
-      </div>
+      {HERO_KINDS.length > 1 && (
+        <div ref={switchRef} className="hero-switch" role="group" aria-label="Choose how the keyboard looks">
+          {HERO_KINDS.map((option) => (
+            <button key={option} type="button" aria-pressed={option === kind} onClick={() => choose(option)}>
+              {about(option).label}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div ref={introRef} className="hero-intro">
         <p className="hero-lede">{profile.intro}</p>
@@ -259,7 +287,7 @@ const Hero = () => {
       </div>
 
       <p className={`hero-hint ${hinted ? "is-hidden" : ""}`} aria-hidden="true">
-        {kind === "galaxy" ? GALAXY_HINT : ARTIFACTS[kind].hint}
+        {about(kind).hint}
       </p>
 
       <div className="hero-name-wrap">
