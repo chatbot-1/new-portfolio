@@ -40,10 +40,10 @@ A distributed rate limiter for Node.js with token bucket and sliding window algo
 
 - React and Vite
 - Plain CSS in `src/index.css` (Tailwind supplies only its base reset)
-- Raw WebGL for the hero: a dark sphere wrapped in a galaxy of orbiting
-  trails, drawn in 40k to 170k points depending on the screen. The disk tilts
-  toward the cursor, the cursor becomes a rogue star that tears a stream of
-  light off it, and a click blows the galaxy apart
+- Canvas 2D for the hero: a rider on a Triumph Street Triple RS, drawn in
+  about 80k points sampled from photos, cruising a night road that runs on
+  without a seam. Hovering stirs the points and a click opens the throttle for
+  a second (rider photo: Unsplash, @antesamarzija)
 - Canvas 2D for the project demos, the skill art, the photos that develop out
   of halftone dots in Off the clock, the dusk constellation and the contact
   starfield

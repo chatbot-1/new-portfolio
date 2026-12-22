@@ -7,7 +7,7 @@
 
    Type: Funnel Display for headings, Funnel Sans for reading,
    Doto (a dot-matrix face) for every measured number, made of
-   dots like the hero's galaxy.
+   dots like the hero's ride.
    ──────────────────────────────────────────────────────────── */
 :root {
   --font-display: "Funnel Display", "Funnel Sans", system-ui, sans-serif;
@@ -476,7 +476,7 @@ html.menu-open .nav {
   z-index: 0;
   width: 100%;
   height: 100%;
-  /* Sideways drags spin the artifact; up and down still scroll the page. */
+  /* A tap opens the throttle; a swipe still scrolls the page. */
   touch-action: pan-y;
 }
 
@@ -525,64 +525,6 @@ html.menu-open .nav {
 
 .hero-hint.is-hidden {
   opacity: 0 !important;
-}
-
-/* Pills to switch what hangs in the hero. */
-.hero-switch {
-  position: absolute;
-  top: calc(var(--nav-h) + 40px);
-  right: var(--gutter);
-  z-index: 4;
-  display: flex;
-  gap: 6px;
-  opacity: 0;
-}
-
-.hero.is-ready .hero-switch {
-  animation: hero-fade 0.9s ease forwards 1.6s;
-}
-
-.hero-switch button {
-  padding: 6px 12px;
-  border: 1px solid #404040;
-  border-radius: 999px;
-  color: var(--muted);
-  font: inherit;
-  font-size: 12px;
-  line-height: 1;
-  background: #000;
-  cursor: pointer;
-  transition: color 0.2s, border-color 0.2s, background-color 0.2s;
-}
-
-.hero-switch button:hover {
-  color: var(--fg);
-  border-color: var(--muted);
-}
-
-.hero-switch button[aria-pressed="true"] {
-  color: var(--bg);
-  background: var(--fg);
-  border-color: var(--fg);
-  cursor: default;
-}
-
-@media (hover: none), (pointer: coarse), (max-width: 760px) {
-  .hero-switch {
-    top: calc(var(--nav-h) + 8px);
-  }
-
-  .hero-switch button {
-    position: relative;
-    padding: 8px 14px;
-  }
-
-  /* A thumb-sized target around each pill, without making it look bigger. */
-  .hero-switch button::after {
-    content: "";
-    position: absolute;
-    inset: -7px -3px;
-  }
 }
 
 .hero-name-wrap {
@@ -2027,7 +1969,7 @@ html.menu-open .nav {
     font-size: 16px;
   }
 
-  /* Over a third of the screen above the name, so the galaxy has room even
+  /* Over a third of the screen above the name, so the ride has room even
      on short phones; the intro below is set a little tighter to make up. */
   .hero {
     grid-template-areas: "." "name" "intro";
@@ -2170,20 +2112,15 @@ html.menu-open .nav {
     opacity: 1;
   }
 
-  .hero-switch {
-    opacity: 1;
-  }
-
   .hero.is-ready .hero-char,
   .hero.is-ready .hero-intro,
   .hero.is-ready .hero-hint,
-  .hero.is-ready .hero-switch,
   .viewer[open],
   .viewer-figure img {
     animation: none;
   }
 
-  /* The galaxy holds still, so there is nothing to hover or click. */
+  /* The ride holds still, so there is nothing to hover or click. */
   .hero-hint {
     display: none;
   }
