@@ -295,7 +295,17 @@ const Wall = () => {
           </div>
         )}
 
-        {state === "ready" && shown.length === 0 && (
+        {state === "ready" && shown.length === 0 && (pending.length > 0 ? (
+          // The owner, with marks in the queue above: nothing is public yet.
+          <div className="card wall-empty">
+            <p className="wall-empty-title">Nothing on the public wall yet.</p>
+            <p>
+              {pending.length === 1
+                ? "Approve the mark above and it goes up for everyone."
+                : `Approve any of the ${pending.length} marks above and they go up for everyone.`}
+            </p>
+          </div>
+        ) : (
           <div className="card wall-empty">
             <p className="wall-empty-title">No marks yet.</p>
             <p>Be the first to light up the wall.</p>
@@ -303,7 +313,7 @@ const Wall = () => {
               <LuPencil aria-hidden="true" /> Draw the first mark
             </button>
           </div>
-        )}
+        ))}
 
         {state === "ready" && shown.length > 0 && (
           <ul className="wall-grid" aria-label="Marks on the wall">
