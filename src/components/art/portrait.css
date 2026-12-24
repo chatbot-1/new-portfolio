@@ -1,0 +1,19 @@
+/* The About portrait: a halftone of dots on a dark screen (DotPortrait.jsx). */
+.dot-portrait {
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 3 / 4;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 20px;
+  background: radial-gradient(ellipse at 50% 32%, rgba(255, 255, 255, 0.06), transparent 62%), #0b0b0b;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+@media (max-width: 960px) {
+  .dot-portrait {
+    aspect-ratio: 4 / 5;
+  }
+}

@@ -1,69 +1,68 @@
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect } from "react";
+import { profile } from "../data/portfolio";
 
 const reducedQuery = "(prefers-reduced-motion: reduce)";
 
 export const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia(reducedQuery).matches;
 
-export const useReducedMotion = () => {
-  const [reduced, setReduced] = useState(prefersReducedMotion);
+/** Sets the tab title: "About | Atul Singh", or the name alone for the home page. */
+export const usePageTitle = (title) => {
   useEffect(() => {
-    const query = window.matchMedia(reducedQuery);
-    const update = () => setReduced(query.matches);
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
-  return reduced;
+    document.title = title ? `${title} | ${profile.name}` : `${profile.name}, ${profile.role}`;
+  }, [title]);
 };
 
 /**
- * Scales an element's font-size so its widest line exactly fills its
- * parent's content box. Re-fits on resize and once web fonts load.
+ * Zooms each [data-reveal] element into place the first time it scrolls
+ * into view; `data-reveal-delay` (ms) staggers neighbours. Once it has
+ * settled it's marked done, which drops its animation layer. Elements added
+ * later (content that loads after the page) are picked up as they appear.
  */
-export const useFitText = (ref, { max = Infinity } = {}) => {
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    const parent = el.parentElement;
-    let frame = 0;
+const REVEAL_MS = 1450;
 
-    const fit = () => {
-      frame = 0;
-      const styles = getComputedStyle(parent);
-      const available = parent.clientWidth - parseFloat(styles.paddingLeft) - parseFloat(styles.paddingRight);
-      el.style.fontSize = "100px";
-      const lines = el.querySelectorAll("[data-fit-line]");
-      const natural = lines.length
-        ? Math.max(...Array.from(lines, (line) => line.getBoundingClientRect().width))
-        : el.getBoundingClientRect().width;
-      if (!natural) return;
-      el.style.fontSize = `${Math.min(max, (100 * available) / natural)}px`;
-    };
-
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(fit);
-    };
-
-    fit();
-    document.fonts?.ready.then(fit);
-    const observer = new ResizeObserver(schedule);
-    observer.observe(parent);
-    return () => {
-      cancelAnimationFrame(frame);
-      observer.disconnect();
-    };
-  }, [ref, max]);
-};
-
-/** Calls `onChange(isVisible)` as the element enters or leaves the viewport. */
-export const useVisibility = (ref, onChange, rootMargin = "0px") => {
+export const useReveal = (deps = []) => {
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    const observer = new IntersectionObserver(([entry]) => onChange(entry.isIntersecting), { rootMargin });
-    observer.observe(el);
-    return () => observer.disconnect();
-    // onChange is expected to be stable (a ref-backed callback)
+    const settle = (el) => el.classList.add("is-in", "is-done");
+    if (prefersReducedMotion() || !("IntersectionObserver" in window)) {
+      document.querySelectorAll("[data-reveal]").forEach(settle);
+      return undefined;
+    }
+    const timers = [];
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          observer.unobserve(el);
+          const delay = Number(el.dataset.revealDelay || 0);
+          el.style.transitionDelay = `${delay}ms`;
+          el.classList.add("is-in");
+          // Hover transitions on the element shouldn't wait out the stagger.
+          timers.push(setTimeout(() => {
+            el.style.transitionDelay = "";
+            el.classList.add("is-done");
+          }, delay + REVEAL_MS + 50));
+        });
+      },
+      { rootMargin: "0px 0px -10% 0px", threshold: 0.04 },
+    );
+    const watch = (root) => {
+      if (root.matches?.("[data-reveal]:not(.is-in)")) observer.observe(root);
+      root.querySelectorAll?.("[data-reveal]:not(.is-in)").forEach((el) => observer.observe(el));
+    };
+    watch(document);
+    const mutations = new MutationObserver((records) => {
+      records.forEach((record) => record.addedNodes.forEach((node) => {
+        if (node.nodeType === 1) watch(node);
+      }));
+    });
+    mutations.observe(document.getElementById("main") || document.body, { childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+      mutations.disconnect();
+      timers.forEach(clearTimeout);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ref, rootMargin]);
+  }, deps);
 };

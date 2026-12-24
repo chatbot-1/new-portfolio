@@ -22,7 +22,7 @@ const STAGES = [
   { label: "Dashboard", note: "Streamlit, live" },
 ];
 
-const JudgeDemo = () => {
+const JudgeDemo = ({ compact = false }) => {
   const canvasRef = useRef(null);
   const storedRef = useRef(null);
   const engineRef = useRef(null);
@@ -108,7 +108,7 @@ const JudgeDemo = () => {
       ctx.lineWidth = 1;
       ctx.strokeRect(node.x - L.box / 2 + 0.5, L.rowY - h / 2 + 0.5, L.box - 1, h - 1);
       ctx.fillStyle = inverted ? "#000" : "#fff";
-      setFont(ctx, 13, 600);
+      setFont(ctx, L.box < 84 ? 11 : 13, 600);
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(node.label, node.x, L.rowY + 1);
@@ -192,7 +192,7 @@ const JudgeDemo = () => {
   }, []);
 
   return (
-    <figure className="demo">
+    <figure className={`demo${compact ? " is-compact" : ""}`}>
       <div className="demo-screen">
         <canvas
           ref={canvasRef}

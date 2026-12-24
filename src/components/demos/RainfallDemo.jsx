@@ -24,7 +24,7 @@ const expectedPeak = (() => {
   return Math.max(...bins) / n;
 })();
 
-const RainfallDemo = () => {
+const RainfallDemo = ({ compact = false }) => {
   const canvasRef = useRef(null);
   const countRef = useRef(null);
   const chanceRef = useRef(null);
@@ -224,7 +224,7 @@ const RainfallDemo = () => {
   }, [trigger]);
 
   return (
-    <figure className="demo">
+    <figure className={`demo${compact ? " is-compact" : ""}`}>
       <div className="demo-screen">
         <canvas
           ref={canvasRef}

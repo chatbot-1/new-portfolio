@@ -5,7 +5,7 @@ export default {
   theme: {
     extend: {
       colors: { black: "#000", white: "#fff" },
-      fontFamily: { sans: ["Funnel Sans", "system-ui", "sans-serif"] },
+      fontFamily: { sans: ["Bricolage Grotesque", "system-ui", "sans-serif"] },
     },
   },
   plugins: [],
