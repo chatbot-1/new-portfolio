@@ -24,7 +24,7 @@ const slotCenter = (g, index) => ({
   y: g.gridTop + Math.floor(index / GRID) * g.slot + g.slot / 2,
 });
 
-const RateLimitDemo = () => {
+const RateLimitDemo = ({ compact = false }) => {
   const canvasRef = useRef(null);
   const admittedRef = useRef(null);
   const rejectedRef = useRef(null);
@@ -258,7 +258,7 @@ const RateLimitDemo = () => {
   }, []);
 
   return (
-    <figure className="demo">
+    <figure className={`demo${compact ? " is-compact" : ""}`}>
       <div className="demo-screen">
         <canvas
           ref={canvasRef}

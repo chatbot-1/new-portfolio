@@ -21,6 +21,3 @@ export const cloudinaryPhoto = (publicId) => {
 
 export const pursuitPhotos = (photoId) =>
   [1, 2, 3, 4].map((n) => cloudinaryPhoto(`portfolio/adventure/${photoId}-${String(n).padStart(2, "0")}`));
-
-export const cloudinaryProfilePhoto = () =>
-  imageUrl("portfolio/profile", `${GREY},c_thumb,g_face,z_0.55,w_1000,h_1250`);

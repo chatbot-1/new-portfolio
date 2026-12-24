@@ -146,7 +146,7 @@ const layout = (W, H) => {
   };
 };
 
-const RadarDemo = () => {
+const RadarDemo = ({ compact = false }) => {
   const canvasRef = useRef(null);
   const countRef = useRef(null);
   const cellRef = useRef(null);
@@ -491,12 +491,12 @@ const RadarDemo = () => {
   };
 
   return (
-    <figure className="demo">
+    <figure className={`demo${compact ? " is-compact" : ""}`}>
       <div className="demo-screen">
         <canvas
           ref={canvasRef}
           className="demo-canvas demo-canvas-map"
-          tabIndex={0}
+          tabIndex={compact ? -1 : 0}
           role="img"
           aria-label="A map of 150-metre cells. Your cell and the eight around it are highlighted, and the listeners inside them are listed by how much their music overlaps with yours. Arrow keys move you one cell."
         />
