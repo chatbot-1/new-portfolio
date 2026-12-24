@@ -202,10 +202,12 @@ const Wall = () => {
   // This browser's own marks join the wall at once, even before the shared
   // copy catches up, and pending ones show to their author only.
   const shown = useMemo(() => {
-    const ids = new Set(marks.map((m) => m.id));
+    // In owner mode, marks waiting for approval sit in the queue above, so
+    // the owner's own pending marks aren't repeated on the wall below.
+    const ids = new Set([...marks, ...pending].map((m) => m.id));
     const extra = mine.filter((m) => !ids.has(m.id) && (m.pending || Date.now() - Date.parse(m.at) < RECENT_MS));
     return [...extra, ...marks];
-  }, [marks, mine]);
+  }, [marks, mine, pending]);
   const mineIds = useMemo(() => new Map(mine.map((m) => [m.id, m.pending])), [mine]);
 
   const pinned = (mark, isPending) => {
