@@ -1,6 +1,18 @@
 import { useEffect, useState } from "react";
 import { FiArrowUpRight, FiGithub, FiGlobe } from "react-icons/fi";
-import { SiFlask, SiLastdotfm, SiPython, SiReact, SiSpotify, SiTypescript } from "react-icons/si";
+import {
+  SiExpo,
+  SiExpress,
+  SiFlask,
+  SiLastdotfm,
+  SiNodedotjs,
+  SiPostgresql,
+  SiPython,
+  SiReact,
+  SiSpotify,
+  SiSqlite,
+  SiTypescript,
+} from "react-icons/si";
 import { Link } from "react-router-dom";
 import avatar from "../assets/headshot.jpg";
 import PracticeArt from "../components/PracticeArt";
@@ -58,7 +70,8 @@ const IntroCard = () => {
         <div className="company-recent">
           <span>Recent projects :</span>
           <ul>
-            {projects.map((project) => (
+            {/* The four newest, so the chips stay on one row. */}
+            {projects.slice(0, 4).map((project) => (
               <li key={project.slug}>
                 <Link className="pill pill-dashed lift" to={`/works/${project.slug}`}>
                   <ProjectIcon icon={project.icon} size="xs" /> {project.name}
@@ -72,14 +85,29 @@ const IntroCard = () => {
   );
 };
 
-const builtWith = [
-  { Icon: SiReact, name: "React" },
-  { Icon: SiTypescript, name: "TypeScript" },
-  { Icon: SiPython, name: "Python" },
-  { Icon: SiFlask, name: "Flask" },
-  { Icon: SiSpotify, name: "Spotify" },
-  { Icon: SiLastdotfm, name: "Last.fm" },
-];
+// Logos for the spotlight's "Built with" row, by the names used in a project's `stack`.
+const logos = {
+  Expo: SiExpo,
+  Express: SiExpress,
+  Flask: SiFlask,
+  "Last.fm": SiLastdotfm,
+  "Node.js": SiNodedotjs,
+  Postgres: SiPostgresql,
+  Python: SiPython,
+  React: SiReact,
+  "React Native": SiReact,
+  Spotify: SiSpotify,
+  SQLite: SiSqlite,
+  TypeScript: SiTypescript,
+};
+
+/** The first six parts of a project's stack that have a logo, in stack order. */
+const builtWith = (project) =>
+  project.stack
+    .flatMap((group) => group.items)
+    .filter((name) => logos[name])
+    .slice(0, 6)
+    .map((name) => ({ Icon: logos[name], name }));
 
 /** The steps of the spotlight project, ticking upward one at a time. */
 const StepTicker = ({ steps }) => {
@@ -124,7 +152,7 @@ const SpotlightCard = () => {
         <div className="spotlight-built">
           <p>Built with</p>
           <ul>
-            {builtWith.map(({ Icon, name }) => (
+            {builtWith(project).map(({ Icon, name }) => (
               <li key={name}><Icon aria-hidden="true" /><span>{name}</span></li>
             ))}
           </ul>

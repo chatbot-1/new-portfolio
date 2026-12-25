@@ -122,8 +122,47 @@ export const leadership = [
 export const workFilters = ["All", "AI", "Data", "Open source", "Full-stack"];
 
 // `demo` picks the live illustration for each project (see src/components/demos).
-// `icon` picks the tile icon (see src/components/ui/ProjectIcon.jsx).
+// `icon` picks the tile icon (see `project` in src/components/ui/icons.jsx).
 export const projects = [
+  {
+    slug: "taara",
+    name: "Taara",
+    icon: "star",
+    demo: "crowd",
+    status: "Live",
+    filters: ["Full-stack"],
+    discipline: "Real-time systems and mobile",
+    tagline: "Every phone in the crowd is one light, and they all change together.",
+    headline: "A thousand phones, one light show.",
+    blurb:
+      "A light show made of the crowd's own phones. A host starts a show, guests join by QR code and tap where they're standing, and every screen changes colour in step: waves, ripples, a heart drawn by the whole crowd. Each phone syncs its clock to the server and downloads the whole show before it starts, then works out its own colour from the time, with no network needed. It can follow a song's beat through the microphone, and every light stays under the WCAG limit of three flashes a second.",
+    tags: ["TypeScript", "React Native", "Expo", "WebSockets"],
+    keywords: ["Clock sync", "Real time", "Beat detection", "Flash safety", "QR join", "Load testing"],
+    flow: ["Host starts a show", "Guests scan the QR", "Tap your spot", "Sync clocks", "Download the show", "All phones light up"],
+    stack: [
+      { group: "Language", items: ["TypeScript"] },
+      { group: "App", items: ["React Native", "Expo", "expo-gl"] },
+      { group: "Server", items: ["Node.js", "Express", "WebSockets"] },
+      { group: "Data", items: ["Postgres", "SQLite"] },
+      { group: "Hosting", items: ["Render", "Vercel", "Neon"] },
+    ],
+    highlights: [
+      "Each phone pings the server 14 times when it joins and trusts only the fastest replies, NTP-style, to find its clock offset.",
+      "The whole show downloads before it starts, so from then on each phone works out its colour from the time and needs no network.",
+      "Eight effects, from a wave across the room to a heart and a star drawn by the whole crowd.",
+      "Follows a song's beat through the microphone, or through a shared browser tab so room noise can't get in.",
+      "A flash guard holds every screen under the WCAG limit of three flashes a second, and guests can join with slow fades only.",
+      "A load test plays 1,000 phones at once and checks that every one gets the same start time. Rate limits use Governor.",
+    ],
+    impact: [
+      { value: "1,000", label: "phones started together in the load test" },
+      { value: "3 / s", label: "most flashes any screen can show" },
+    ],
+    github: "https://github.com/chatbot-1/taara",
+    live: "https://taara.vercel.app",
+    liveText: "Open the live app",
+    liveShort: "Live app",
+  },
   {
     slug: "hearby",
     name: "Hearby",
@@ -271,7 +310,7 @@ export const projects = [
 export const projectBySlug = (slug) => projects.find((project) => project.slug === slug);
 
 // The project the home page puts in its spotlight card.
-export const spotlightSlug = "hearby";
+export const spotlightSlug = "taara";
 
 export const skillGroups = [
   {

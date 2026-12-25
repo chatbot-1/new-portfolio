@@ -1919,6 +1919,13 @@ a.icon-circle:hover {
   margin: 20px auto 0;
 }
 
+/* A last card alone on its row sits in the middle. */
+.work-grid > li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: calc((100% - var(--gap)) / 2);
+}
+
 .work-card {
   display: flex;
   flex-direction: column;
@@ -2007,6 +2014,11 @@ a.icon-circle:hover {
 @media (max-width: 560px) {
   .demo:not(.is-compact) .demo-canvas.demo-canvas-map {
     aspect-ratio: 4 / 5;
+  }
+
+  /* Enough rows of phones for the heart and the star to read. */
+  .demo:not(.is-compact) .demo-canvas.demo-canvas-crowd {
+    aspect-ratio: 1 / 1;
   }
 }
 
@@ -3007,6 +3019,11 @@ a.icon-circle:hover {
   .work-grid {
     grid-template-columns: minmax(0, 1fr);
     max-width: 620px;
+  }
+
+  .work-grid > li:last-child:nth-child(odd) {
+    width: auto;
+    justify-self: stretch;
   }
 
   .board-row,

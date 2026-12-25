@@ -15,6 +15,13 @@ The site is near-black and greyscale, built from soft-edged cards with dashed, m
 
 ## Selected projects
 
+### Taara
+
+A light show made of the crowd's own phones. A host starts a show, guests join by QR code and tap where they're standing, and every screen changes colour in step. Each phone syncs its clock to the server and downloads the whole show first, so it works out its own colour from the time. A flash guard keeps every screen under three flashes a second.
+
+**Built with:** TypeScript, React Native, Expo, Node.js, WebSockets, Postgres  
+[View on GitHub](https://github.com/chatbot-1/taara) · [Open the live app](https://taara.vercel.app)
+
 ### Hearby
 
 A music-based way to meet people nearby. You join party rooms with a QR code, and a radar shows who's around only while you choose to be visible. Your browser sends a 150 m geohash cell, never coordinates. People are ranked by shared artists and genres from Spotify or Last.fm, and chat opens only after a mutual connect.
@@ -125,7 +132,7 @@ If Netlify builds the site from GitHub, add `VITE_CLOUDINARY_CLOUD_NAME` (and th
 ## Updating the content and photos
 
 - All the text lives in [`src/data/portfolio.js`](./src/data/portfolio.js): your profile, experience, leadership, skills, projects, Off the clock activities, and links. The pages read straight from it.
-- Each project there has a `slug` (its page address under `/works/`), a `demo` that picks its live demo from [`src/components/demos`](./src/components/demos), a `status` (Live, Open source, or Research), and `filters` that place it under the Works page's filters. `spotlightSlug` picks the project featured on the home page.
+- Each project there has a `slug` (its page address under `/works/`), a `demo` that picks its live demo from [`src/components/demos`](./src/components/demos), a `status` (Live, Open source, or Research), and `filters` that place it under the Works page's filters. `spotlightSlug` picks the project featured on the home page; the logos in its "Built with" row come from that project's `stack`, for the names that have a logo in `src/pages/Home.jsx`.
 - The home intro card and the small round avatar in the profile pills use [`src/assets/headshot.jpg`](./src/assets/headshot.jpg), shown in greyscale. Replace that file to change it. The About page draws [`DotPortrait`](./src/components/art/DotPortrait.jsx) from [`src/assets/portrait-dots.png`](./src/assets/portrait-dots.png), a small map of six brightness levels rather than a photo.
 - Off the clock photos load from Cloudinary, so you can replace them there without changing any code. See [`CLOUDINARY_PHOTOS.md`](./CLOUDINARY_PHOTOS.md) for setup and photo instructions.
 - Keep `.env.local` on your computer; don’t commit it to GitHub.

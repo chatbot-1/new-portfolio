@@ -8,6 +8,7 @@ import {
   FiLinkedin,
   FiMail,
   FiRadio,
+  FiStar,
 } from "react-icons/fi";
 import { FaXTwitter } from "react-icons/fa6";
 
@@ -30,6 +31,7 @@ const project = {
   judge: FiCheckSquare,
   gauge: FiActivity,
   rain: FiCloudRain,
+  star: FiStar,
 };
 
 /** A project's tile: its icon in a rounded, dashed frame. */
