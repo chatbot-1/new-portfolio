@@ -40,29 +40,31 @@ const call = async (url, { token, ...options } = {}) => {
 /* ── Visitors ─────────────────────────────────────────────── */
 
 let visit;
+const LEGACY = "visitor-no"; // where older versions kept the number
 
 /**
- * This browser's visitor number. The first call counts the visit (once per
- * visitor; the server remembers repeat visitors too) and later calls reuse
- * it. Resolves to null when the counter can't be reached.
+ * How many people have visited, asked fresh once per page load:
+ * { count, number }, where number is this visitor's own (null for crawlers).
+ * The server counts a new visitor once and knows a returning one by a cookie
+ * it sets, so reloading or coming back never counts twice. Nothing about the
+ * count is kept in the browser. Resolves to null when it can't be reached.
  */
-export const visitorNumber = () => {
+export const visitorCount = () => {
   visit ||= (async () => {
-    const saved = Number(storage.get("visitor-no"));
-    if (saved > 0) return saved;
-    const { number } = await call(VISITS, { method: "POST", body: "{}" });
-    if (number > 0) storage.set("visitor-no", number);
-    return number || null;
+    const legacy = Number(storage.get(LEGACY)) || undefined;
+    const data = await call(VISITS, { method: "POST", body: JSON.stringify({ legacy }) });
+    storage.remove(LEGACY);
+    return data.count > 0 ? { count: data.count, number: data.number || null } : null;
   })().catch(() => null);
   return visit;
 };
 
-/** { number, done }: the visitor number once it's known (null if it can't be). */
-export const useVisitorNumber = () => {
-  const [state, setState] = useState({ number: null, done: false });
+/** { count, done }: visitors so far, once it's known (null if it can't be). */
+export const useVisitorCount = () => {
+  const [state, setState] = useState({ count: null, done: false });
   useEffect(() => {
     let live = true;
-    visitorNumber().then((number) => { if (live) setState({ number, done: true }); });
+    visitorCount().then((data) => { if (live) setState({ count: data?.count ?? null, done: true }); });
     return () => { live = false; };
   }, []);
   return state;

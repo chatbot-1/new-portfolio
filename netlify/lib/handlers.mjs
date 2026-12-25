@@ -9,14 +9,17 @@
  *           pending/<id>   a mark waiting for approval (WALL_REVIEW=on)
  *           rate/<who>     recent posting times for one visitor
  *   visits  count          visitors so far
- *           seen/<who>     the number a visitor was given
  *
  * <who> is a salted hash of the visitor's IP address, never the address.
+ * The visitor counter keeps nothing per visitor: each browser holds its own
+ * number in a cookie the function sets, which is how a returning visitor is
+ * told apart from a new one. (seen/<who> keys in `visits` are left over from
+ * an older version and can be deleted.)
  *
  * Environment:
  *   WALL_ADMIN_TOKEN  enables removing and approving marks (Bearer token)
  *   WALL_REVIEW       "on" holds new marks until they're approved
- *   WALL_SALT         salt for the visitor hash
+ *   WALL_SALT         salt for the IP hash behind the wall's rate limit
  */
 import { createHash, timingSafeEqual } from "node:crypto";
 import { checkMark } from "../../shared/wall.js";
@@ -159,18 +162,49 @@ export const handleWall = guard(async (request, { store, ip, env = {} }) => {
   return json({ error: "method_not_allowed" }, 405, { allow: "GET, POST, PATCH, DELETE" });
 });
 
-export const handleVisits = guard(async (request, { store, ip, env = {} }) => {
-  if (request.method === "GET") return json({ count: (await store.get("count")) || 0 });
+const VISITOR_COOKIE = "visitor";
+const YEAR_S = 60 * 60 * 24 * 365;
+// Crawlers, link previews and test browsers see the count but don't add to it.
+const BOT_RE = /bot|crawl|spider|slurp|preview|externalhit|headless|lighthouse|pagespeed|python|curl|wget|httpclient/i;
+
+const readCookie = (request, name) => {
+  for (const part of (request.headers.get("cookie") || "").split(";")) {
+    const [key, ...rest] = part.trim().split("=");
+    if (key === name) return decodeURIComponent(rest.join("="));
+  }
+  return null;
+};
+
+const visitorCookie = (request, number) => {
+  const secure = new URL(request.url).protocol === "https:" ? "; Secure" : "";
+  return `${VISITOR_COOKIE}=${number}; Path=/; Max-Age=${YEAR_S}; HttpOnly; SameSite=Lax${secure}`;
+};
+
+/**
+ * POST on every page load: { number, count }. A new visitor is counted and
+ * gets their number in a cookie; a returning one (the cookie comes back) is
+ * not counted again, however often they reload or whatever network they're on.
+ */
+export const handleVisits = guard(async (request, { store }) => {
+  if (request.method === "GET") return json({ count: Number(await store.get("count")) || 0 });
   if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405, { allow: "GET, POST" });
 
-  // Each visitor is counted once; coming back gives them the same number.
-  const who = visitorKey(ip, env);
-  const seen = await store.get(`seen/${who}`);
-  if (seen?.number) return json({ number: seen.number });
+  const count = Number(await store.get("count")) || 0;
+  const valid = (n) => Number.isInteger(n) && n > 0 && n <= count;
+
+  const known = Number(readCookie(request, VISITOR_COOKIE));
+  if (valid(known)) return json({ number: known, count });
+
+  // Visitors from before the cookie bring the number their browser saved, once.
+  const body = (await readJson(request)) || {};
+  const legacy = Number(body.legacy);
+  if (valid(legacy)) return json({ number: legacy, count }, 200, { "set-cookie": visitorCookie(request, legacy) });
+
+  if (BOT_RE.test(request.headers.get("user-agent") || "")) return json({ number: null, count });
+
   // One atomic step, so two visitors arriving together never share a number.
-  const number = await store.update("count", (count) => (Number(count) || 0) + 1);
-  await store.set(`seen/${who}`, { number, at: new Date().toISOString() });
-  return json({ number });
+  const number = await store.update("count", (current) => (Number(current) || 0) + 1);
+  return json({ number, count: number }, 200, { "set-cookie": visitorCookie(request, number) });
 });
 
 /** An in-memory store with the same shape, for local development. */

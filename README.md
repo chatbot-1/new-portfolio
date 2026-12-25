@@ -10,7 +10,7 @@ The site is near-black and greyscale, built from soft-edged cards with dashed, m
 - **About (`/about`):** My bio, skills in rows of tags that drift sideways, community and leadership, my experience in sections you can open and close, my education, and my GitHub contributions over the past year.
 - **Works (`/works`):** Every project as a card showing its live demo, with filters (All, AI, Data, Open source, Full-stack). Each project has its own page at `/works/<name>` with the full interactive demo, what it does, its tech stack, and links to the code and the live app or package.
 - **Off the clock (`/off-the-clock`):** Bike rides, Defence SSBs, running, and horse riding, one tab each, with a full-screen photo viewer.
-- **Wall (`/wall`):** A guestbook. Visitors draw on a 32 × 32 board of lights, sign it, and pin it to the wall. The home page links here with the visitor's number ("You're visitor No. 1,234").
+- **Wall (`/wall`):** A guestbook. Visitors draw on a 32 × 32 board of lights, sign it, and pin it to the wall. The home page links here and shows how many people have visited so far ("1,234 visitors so far").
 - **Contact (`/contact`):** A message form, a one-click way to copy my email, my profiles, and my local time in India.
 
 ## Selected projects
@@ -64,9 +64,9 @@ A rainfall-index insurance simulator for sesame farmers in Jalaun, Uttar Pradesh
 Two small Netlify functions in [`netlify/functions`](./netlify/functions) store everything in Netlify Blobs, so there's no database to set up:
 
 - **`wall`** lists the marks (newest first, 48 at a time) and takes new ones. It checks every mark with the same rules the page uses ([`shared/wall.js`](./shared/wall.js)): a name is required, notes are up to 120 characters, links aren't allowed, and a drawing needs at least 6 lights. Each visitor can pin 3 marks an hour, and a hidden field catches simple bots.
-- **`visits`** gives each new visitor the next number and remembers them, so coming back doesn't count twice.
+- **`visits`** runs once per page load and returns the visitor count. A new visitor is counted once and gets a small cookie (`visitor`, readable only by the server); when it comes back, reloading or returning days later on any network doesn't count again. Crawlers and test browsers see the count but aren't counted. Nothing about the count is stored in the browser's local storage.
 
-Visitors are told apart by a salted hash of their IP address; the address itself is never stored.
+For the wall's rate limit, visitors are told apart by a salted hash of their IP address; the address itself is never stored. The visitor counter keeps nothing per visitor on the server.
 
 Set these in the Netlify site's environment variables:
 
@@ -74,7 +74,7 @@ Set these in the Netlify site's environment variables:
 | --- | --- |
 | `WALL_ADMIN_TOKEN` | A long random secret. With it you can remove marks: open `/wall?admin`, enter the token, and each mark gets a **Remove** button. |
 | `WALL_REVIEW` | Set to `on` to hold new marks until you approve them in that same owner view. Their authors still see their own mark, labelled "Waiting for approval". |
-| `WALL_SALT` | Any random string, used for the visitor hash. |
+| `WALL_SALT` | Any random string, used to hash IP addresses for the wall's rate limit. |
 
 During `npm run dev`, the Vite config serves both functions from memory, so the wall works locally and starts empty each time the dev server starts. Put the same variables in `.env.local` to try the owner view.
 
@@ -112,7 +112,7 @@ npm run build
 
 Vite writes the finished site to the `dist` folder.
 
-Deploy through Netlify's Git integration (or `npx netlify deploy --build`) so the functions in `netlify/functions` go up with the site; [`netlify.toml`](./netlify.toml) sets this up and pins Node 22. Dragging the `dist` folder onto Netlify uploads only the pages: the site still works, but the wall shows "The wall didn't load" and the visitor number stays hidden.
+Deploy through Netlify's Git integration (or `npx netlify deploy --build`) so the functions in `netlify/functions` go up with the site; [`netlify.toml`](./netlify.toml) sets this up and pins Node 22. Dragging the `dist` folder onto Netlify uploads only the pages: the site still works, but the wall shows "The wall didn't load" and the visitor count stays hidden.
 
 The build includes `public/_redirects`, which tells Netlify to serve the app for every address. That's what lets someone open a page like `/about` or `/works/juror` directly, or refresh it, without getting a "Page not found" error.
 

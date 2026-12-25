@@ -5,7 +5,7 @@ import CursorSpark from "./components/fx/CursorSpark";
 import Footer from "./components/layout/Footer";
 import Nav from "./components/layout/Nav";
 import ScrollManager from "./components/layout/ScrollManager";
-import { visitorNumber } from "./lib/wallApi";
+import { visitorCount } from "./lib/wallApi";
 import Home from "./pages/Home";
 
 /*
@@ -41,7 +41,7 @@ const NotFound = page(() => import("./pages/NotFound"));
 
 function App() {
   // Count the visit once, whichever page someone lands on.
-  useEffect(() => { visitorNumber(); }, []);
+  useEffect(() => { visitorCount(); }, []);
 
   return (
     <>

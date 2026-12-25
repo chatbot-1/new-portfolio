@@ -21,7 +21,7 @@ const devFunctions = (env) => ({
       const chunks = [];
       for await (const chunk of req) chunks.push(chunk);
       const headers = {};
-      ["content-type", "authorization"].forEach((name) => {
+      ["content-type", "authorization", "cookie", "user-agent"].forEach((name) => {
         if (req.headers[name]) headers[name] = req.headers[name];
       });
       const request = new Request(url, {
